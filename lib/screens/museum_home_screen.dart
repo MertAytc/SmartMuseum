@@ -6,6 +6,10 @@ import '../data/demo_artworks.dart';
 import '../models/artwork.dart';
 import '../services/beacon_scanner.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_button.dart';
+import '../widgets/scan_status_card.dart';
+import '../widgets/status_badge.dart';
 
 class MuseumHomeScreen extends StatefulWidget {
   const MuseumHomeScreen({super.key});
@@ -26,8 +30,6 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   void initState() {
     super.initState();
 
-    // Örnek beacon -> eser eşlemesini kaydet. Gerçek kurumda bu değerler
-    // etiketlerin advertising kimlikleriyle değiştirilmelidir.
     for (final entry in demoBeaconToArtwork.entries) {
       _scanner.registerBeacon(entry.key, entry.value);
     }
@@ -80,6 +82,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         titleSpacing: 20,
         title: Row(
@@ -89,17 +92,19 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
               height: 36,
               decoration: BoxDecoration(
                 color: AppColors.lightTealCard,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppTheme.radiusSm),
               ),
+              alignment: Alignment.center,
               child: const Icon(
                 Icons.museum_outlined,
                 color: AppColors.teal,
+                size: 20,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: AppTheme.spaceSm),
             const Text(
               'SmartMuseum',
-              style: TextStyle(fontWeight: FontWeight.w800),
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 20),
             ),
           ],
         ),
@@ -108,8 +113,12 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
             onPressed: () => _showLanguageMenu(context),
             icon: const Icon(Icons.language, size: 18),
             label: const Text('TR'),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.secondaryText,
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+            ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: AppTheme.spaceSm),
         ],
       ),
       body: SafeArea(
@@ -120,9 +129,14 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         onDestinationSelected: (index) =>
             setState(() => _showCollection = index == 1),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.radar), label: 'Keşfet'),
+          NavigationDestination(
+            icon: Icon(Icons.radar_outlined),
+            selectedIcon: Icon(Icons.radar),
+            label: 'Keşfet',
+          ),
           NavigationDestination(
             icon: Icon(Icons.collections_outlined),
+            selectedIcon: Icon(Icons.collections),
             label: 'Eserler',
           ),
         ],
@@ -138,46 +152,69 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
             orElse: () => demoArtworks.first,
           )
         : null;
+
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+      padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceLg,
+          AppTheme.spaceLg, AppTheme.spaceXl),
       children: [
+        // Başlık ve kısa açıklama
         Text(
           'Müzeyi kendi ritminde keşfet',
-          style: theme.textTheme.headlineMedium,
+          style: AppTheme.styleHeadline,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppTheme.spaceSm),
         Text(
           'Yakındaki eseri bul, kısa bilgiden başla; istersen oku veya dinle.',
-          style: theme.textTheme.bodyLarge?.copyWith(
+          style: AppTheme.styleBodySmall.copyWith(
             color: AppColors.mutedText,
           ),
         ),
-        const SizedBox(height: 22),
-        _buildScanCard(theme),
-        const SizedBox(height: 16),
-        if (strongest != null) _buildNearbyCard(theme, strongest, matched: matched),
-        if (_scanMessage != null) _buildMessage(_scanMessage!),
+        const SizedBox(height: AppTheme.spaceXl),
+
+        // Tarama kartı
+        ScanStatusCard(
+          isScanning: _scanning,
+          onPressed: _toggleScan,
+          message: _scanMessage,
+        ),
+        const SizedBox(height: AppTheme.spaceLg),
+
+        // Yakındaki beacon önerisi
+        if (strongest != null)
+          _buildNearbyRecommendation(theme, strongest, matched: matched),
+
+        if (_scanMessage != null) ...[
+          const SizedBox(height: AppTheme.spaceMd),
+          _buildInfoBanner(_scanMessage!),
+        ],
+
         if (_nearby.isNotEmpty) ...[
-          const SizedBox(height: 20),
-          Text('Tarama sonuçları', style: theme.textTheme.titleLarge),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppTheme.spaceLg),
+          Text('Tarama sonuçları', style: AppTheme.styleTitle),
+          const SizedBox(height: AppTheme.spaceSm),
           ..._nearby.map((beacon) => _buildBeaconRow(theme, beacon)),
         ],
-        const SizedBox(height: 24),
+
+        const SizedBox(height: AppTheme.spaceXl),
+
+        // Alternatifler (düşük görsel ağırlık)
+        _buildAlternativeActions(theme),
+        const SizedBox(height: AppTheme.spaceLg),
+
+        // Örnek eser akışı
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Örnek eser akışı', style: theme.textTheme.titleLarge),
+            Text('Örnek eser akışı', style: AppTheme.styleTitle),
             TextButton(
               onPressed: () => setState(() => _showCollection = true),
               child: const Text('Tümünü gör'),
             ),
           ],
         ),
+        const SizedBox(height: AppTheme.spaceSm),
         ...demoArtworks.take(2).map((artwork) => _artworkTile(artwork)),
-        const SizedBox(height: 16),
-        _buildAlternativeActions(theme),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppTheme.spaceMd),
         _buildPrototypeNote(),
       ],
     );
@@ -187,9 +224,9 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton.icon(
+          child: AppButton(
+            variant: ButtonVariant.outline,
             onPressed: () {
-              // QR tarama henüz prototipte yok; kullanıcıya net bilgi ver.
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text(
@@ -199,96 +236,31 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                 ),
               );
             },
+            child: const Text('QR ile eser seç'),
             icon: const Icon(Icons.qr_code_scanner, size: 20),
-            label: const Text('QR ile eser seç'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.secondaryText,
-              side: const BorderSide(color: AppColors.hairline),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: AppTheme.spaceSm),
         Expanded(
-          child: OutlinedButton.icon(
+          child: AppButton(
+            variant: ButtonVariant.outline,
             onPressed: () => setState(() => _showCollection = true),
+            child: const Text('Listeden seç'),
             icon: const Icon(Icons.list, size: 20),
-            label: const Text('Listeden seç'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.secondaryText,
-              side: const BorderSide(color: AppColors.hairline),
-              padding: const EdgeInsets.symmetric(vertical: 12),
-            ),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildScanCard(ThemeData theme) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF173A50), AppColors.teal],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.bluetooth_searching,
-                color: Colors.white,
-                size: 22,
-              ),
-              const SizedBox(width: 9),
-              Text(
-                _scanning ? 'Beacon aranıyor' : 'Yakınındaki eserleri bul',
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: Colors.white,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            _scanning
-                ? 'Telefon çevredeki BLE cihazlarını tarıyor.'
-                : 'Eser yanındaki beacon’ı taramayı başlat.',
-            style: const TextStyle(color: Color(0xFFD8E8E6), height: 1.4),
-          ),
-          const SizedBox(height: 18),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _toggleScan,
-              icon: Icon(_scanning ? Icons.stop_circle_outlined : Icons.radar),
-              label: Text(_scanning ? 'Taramayı durdur' : 'Beacon tara'),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF173A50),
-                padding: const EdgeInsets.symmetric(vertical: 15),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildNearbyCard(
+  Widget _buildNearbyRecommendation(
     ThemeData theme,
     BeaconObservation beacon, {
     Artwork? matched,
   }) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -296,15 +268,20 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 48,
-                  height: 48,
+                  width: 56,
+                  height: 56,
                   decoration: BoxDecoration(
                     color: AppColors.lightTealCard,
-                    borderRadius: BorderRadius.circular(15),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                   ),
-                  child: const Icon(Icons.sensors, color: AppColors.teal),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.sensors,
+                    color: AppColors.teal,
+                    size: 24,
+                  ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: AppTheme.spaceMd),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,39 +290,33 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                         children: [
                           Text(
                             'Yakında bir beacon var',
-                            style: theme.textTheme.titleMedium,
+                            style: AppTheme.styleTitle.copyWith(
+                              fontSize: 17,
+                            ),
                           ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: _proximityColor(beacon.proximity)
-                                  .withValues(red: 1, green: 1, blue: 1, alpha: 0.12),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              beacon.proximityLabel,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: _proximityColor(beacon.proximity),
-                              ),
-                            ),
+                          const SizedBox(width: AppTheme.spaceSm),
+                          StatusBadge(
+                            label: beacon.proximityLabel,
+                            status: _proximityBadgeStatus(beacon.proximity),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppTheme.spaceXs),
                       Text(
-                        'Bu cihaz henüz bir eserle eşleştirilmedi. ID: ${beacon.id}',
-                        style: theme.textTheme.bodyMedium,
+                        'Bu cihaz henüz bir eserle eşleştirilmedi.',
+                        style: AppTheme.styleBodySmall.copyWith(
+                          color: AppColors.mutedText,
+                        ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppTheme.spaceXs),
                       Text(
-                        'Sinyal: ${beacon.rssi} dBm',
-                        style: theme.textTheme.labelMedium,
+                        'ID: ${beacon.id}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.mutedText,
+                          fontFamily: 'monospace',
+                        ),
                       ),
                     ],
                   ),
@@ -353,13 +324,13 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
               ],
             ),
             if (matched != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: AppTheme.spaceLg),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(AppTheme.spaceMd),
                 decoration: BoxDecoration(
                   color: AppColors.lightTealCard,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -371,7 +342,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                           size: 16,
                           color: AppColors.teal,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppTheme.spaceXs),
                         Text(
                           'Eşleşen eser: ${matched.title}',
                           style: const TextStyle(
@@ -381,10 +352,10 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppTheme.spaceXs),
                     Text(
                       matched.descriptionShort,
-                      style: theme.textTheme.bodyMedium,
+                      style: AppTheme.styleBodySmall,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -393,6 +364,25 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoBanner(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.warmCreamNote,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+      ),
+      child: Text(
+        message,
+        style: const TextStyle(
+          color: Color(0xFF774A1C),
+          fontSize: 14,
+          height: 1.5,
         ),
       ),
     );
@@ -417,8 +407,12 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
     );
     final hasMatch = beacon.artworkId != null && matched.id.isNotEmpty;
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppTheme.spaceSm),
       child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppTheme.spaceMd,
+          vertical: AppTheme.spaceXs,
+        ),
         leading: CircleAvatar(
           backgroundColor: AppColors.lightTealCard,
           child: Icon(
@@ -430,15 +424,20 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
           beacon.name,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
           '${beacon.id}  ·  ${beacon.rssi} dBm  ·  ${beacon.proximityLabel}',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 12,
+            color: AppColors.mutedText,
+          ),
         ),
         trailing: hasMatch
             ? const Icon(Icons.check_circle, color: AppColors.teal)
-            : const Icon(Icons.chevron_right),
+            : const Icon(Icons.chevron_right, color: AppColors.mutedText),
         onTap: hasMatch ? () => _showArtwork(matched) : null,
       ),
     );
@@ -457,41 +456,36 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
     }
   }
 
-  Widget _buildMessage(String message) => Container(
-    margin: const EdgeInsets.only(top: 12),
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: AppColors.warmCreamNote,
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: Text(message, style: const TextStyle(color: Color(0xFF774A1C))),
-  );
-
-  Color _proximityColor(BeaconProximity p) {
+  BadgeStatus _proximityBadgeStatus(BeaconProximity p) {
     switch (p) {
       case BeaconProximity.immediate:
-        return AppColors.success;
+        return BadgeStatus.success;
       case BeaconProximity.near:
-        return AppColors.infoBlue;
+        return BadgeStatus.info;
       case BeaconProximity.far:
-        return AppColors.warning;
+        return BadgeStatus.warning;
       case BeaconProximity.unknown:
-        return AppColors.neutral;
+        return BadgeStatus.neutral;
     }
   }
 
   Widget _buildCollection(ThemeData theme) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
       children: [
-        Text('Müze eserleri', style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 8),
+        Text('Müze eserleri', style: AppTheme.styleHeadline),
+        const SizedBox(height: AppTheme.spaceSm),
         Text(
           'Prototip kayıtları — müze içeriğiyle değiştirilecek.',
-          style: theme.textTheme.bodyLarge,
+          style: AppTheme.styleBodySmall.copyWith(
+            color: AppColors.mutedText,
+          ),
         ),
-        const SizedBox(height: 18),
-        ...demoArtworks.map((artwork) => _artworkTile(artwork, expanded: true)),
+        const SizedBox(height: AppTheme.spaceLg),
+        ...demoArtworks.map(
+          (artwork) => _artworkTile(artwork, expanded: true),
+        ),
+        const SizedBox(height: AppTheme.spaceMd),
         _buildPrototypeNote(),
       ],
     );
@@ -499,18 +493,21 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
 
   Widget _artworkTile(Artwork artwork, {bool expanded = false}) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 10),
+      margin: const EdgeInsets.only(bottom: AppTheme.spaceMd),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppTheme.spaceMd,
+          vertical: AppTheme.spaceXs,
+        ),
         leading: Container(
           width: 48,
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: const Color(0xFFF3EEE4),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppTheme.radiusSm),
           ),
-          child: Text(artwork.icon, style: const TextStyle(fontSize: 23)),
+          child: Text(artwork.icon, style: const TextStyle(fontSize: 24)),
         ),
         title: Text(
           artwork.title,
@@ -520,25 +517,31 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
           expanded
               ? '${artwork.artist}\n${artwork.descriptionShort}'
               : artwork.period,
-          maxLines: expanded ? 4 : 1,
+          maxLines: expanded ? 3 : 1,
           overflow: TextOverflow.ellipsis,
+          style: AppTheme.styleBodySmall,
         ),
         isThreeLine: expanded,
-        trailing: const Icon(Icons.chevron_right),
+        trailing: const Icon(Icons.chevron_right, color: AppColors.mutedText),
         onTap: () => _showArtwork(artwork),
       ),
     );
   }
 
   Widget _buildPrototypeNote() => Container(
-    padding: const EdgeInsets.all(14),
+    padding: const EdgeInsets.all(AppTheme.spaceMd),
     decoration: BoxDecoration(
       color: AppColors.lightTealCard,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(AppTheme.radiusMd),
     ),
     child: const Text(
-      'Bu sürüm başlangıç prototipidir. Beacon–eser kimlikleri ve doğrulanmış müze metinleri henüz eklenmedi.',
-      style: TextStyle(color: Color(0xFF315A56), height: 1.4),
+      'Bu sürüm başlangıç prototipidir. Beacon–eser kimlikleri ve doğrulanmış '
+      'müze metinleri henüz eklenmedi.',
+      style: TextStyle(
+        color: Color(0xFF315A56),
+        fontSize: 13,
+        height: 1.5,
+      ),
     ),
   );
 
@@ -557,18 +560,24 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
-              title: Text(
+            Padding(
+              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              child: Text(
                 'Uygulama dili',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            const ListTile(leading: Icon(Icons.check), title: Text('Türkçe')),
-            const ListTile(
-              leading: Icon(Icons.language),
-              title: Text('English — yakında'),
+            ListTile(
+              leading: const Icon(Icons.check, color: AppColors.teal),
+              title: const Text('Türkçe'),
+              onTap: () => Navigator.of(context).pop(),
             ),
-            const SizedBox(height: 12),
+            ListTile(
+              leading: const Icon(Icons.language),
+              title: const Text('English — yakında'),
+              onTap: () => Navigator.of(context).pop(),
+            ),
+            const SizedBox(height: AppTheme.spaceMd),
           ],
         ),
       ),

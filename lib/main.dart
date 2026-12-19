@@ -6,7 +6,7 @@ import 'screens/artwork_info_screen.dart';
 import 'screens/artwork_qa_screen.dart';
 import 'screens/artwork_verification_screen.dart';
 import 'screens/museum_home_screen.dart';
-import 'theme/app_colors.dart';
+import 'theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,45 +18,10 @@ class SmartMuseumApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return MaterialApp(
       title: 'SmartMuseum',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.teal,
-          primary: AppColors.teal,
-          secondary: const Color(0xFFC59155),
-          surface: const Color(0xFFF8F7F3),
-        ),
-        scaffoldBackgroundColor: const Color(0xFFF8F7F3),
-        textTheme: const TextTheme(
-          headlineMedium: TextStyle(
-            color: AppColors.ink,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.6,
-          ),
-          titleLarge: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w700),
-          titleMedium: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600),
-          bodyLarge: TextStyle(color: AppColors.ink, height: 1.45),
-          bodyMedium: TextStyle(color: Color(0xFF586A78), height: 1.4),
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Color(0xFFF8F7F3),
-          foregroundColor: AppColors.ink,
-          centerTitle: false,
-          elevation: 0,
-        ),
-        cardTheme: CardThemeData(
-          color: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFE7E9E5)),
-          ),
-        ),
-      ),
+      theme: AppTheme.theme(),
       home: const MuseumHomeScreen(),
       onGenerateRoute: (settings) {
         switch (settings.name) {

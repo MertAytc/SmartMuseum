@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../models/artwork.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_button.dart';
 
 /// Ayrıntı seviyesi ekranı.
 ///
-/// Ziyaretçi eser bilgisini kısa, orta veya uzun olarak seçer ve
+/// Ziyaretçi eser bilgisini kısa, orta veya uzun bir açıklama seçer ve
 /// "Bilgiyi göster" ile sonraki ekrana geçer.
 class ArtworkDetailLevelScreen extends StatefulWidget {
   const ArtworkDetailLevelScreen({super.key, required this.artwork});
@@ -20,12 +22,16 @@ class ArtworkDetailLevelScreen extends StatefulWidget {
 class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
   String? _selectedLevel;
 
-  final List<String> _levels = const ['Kısa', 'Orta', 'Uzun'];
+  final List<Map<String, String>> _levels = const [
+    {'value': 'Kısa', 'desc': 'Önemli noktalar, kısa ve anlaşılır'},
+    {'value': 'Orta', 'desc': 'Daha fazla ayrıntı, ortam ve tarih bilgisi'},
+    {'value': 'Uzun', 'desc': 'Kapsamlı açıklama, eserle ilgili derin bilgi'},
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text('Bilgi uzunluğunu seçin'),
         leading: IconButton(
@@ -35,29 +41,29 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
           children: [
             Text(
               'Ne kadar bilgi istersiniz?',
-              style: theme.textTheme.headlineMedium,
+              style: AppTheme.styleHeadline,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppTheme.spaceSm),
             Text(
               'Eser hakkında kısa, orta veya uzun bir açıklama seçebilirsiniz. '
-              'Seçiminiz sadece bu esere özel değildir; tercihiniz hatırlanmaz.',
-              style: theme.textTheme.bodyLarge?.copyWith(
+              'Tercihiniz sadece bu esere özel bir ayar olarak kaydedilmez.',
+              style: AppTheme.styleBodySmall.copyWith(
                 color: AppColors.mutedText,
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppTheme.spaceXl),
             ..._levels.map((level) {
-              final isSelected = _selectedLevel == level;
+              final isSelected = _selectedLevel == level['value'];
               return Padding(
-                padding: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: AppTheme.spaceMd),
                 child: SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: () => setState(() => _selectedLevel = level),
+                    onPressed: () => setState(() => _selectedLevel = level['value']),
                     icon: Icon(
                       isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
                       color: isSelected ? AppColors.teal : AppColors.secondaryText,
@@ -65,17 +71,35 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                     label: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          level,
-                          style: TextStyle(
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w600,
-                            color: isSelected ? AppColors.teal : AppColors.ink,
-                            fontSize: 17,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                level['value']!,
+                                style: TextStyle(
+                                  fontWeight: isSelected
+                                      ? FontWeight.w800
+                                      : FontWeight.w700,
+                                  color: isSelected ? AppColors.teal : AppColors.ink,
+                                  fontSize: 17,
+                                ),
+                              ),
+                              const SizedBox(height: AppTheme.spaceXs),
+                              Text(
+                                level['desc']!,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.mutedText,
+                                  height: 1.3,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        if (isSelected) const Icon(Icons.check, size: 18),
+                        if (isSelected)
+                          const Icon(Icons.check, size: 18, color: AppColors.teal),
                       ],
                     ),
                     style: OutlinedButton.styleFrom(
@@ -85,21 +109,24 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                         width: isSelected ? 2 : 1,
                       ),
                       backgroundColor: isSelected
-                          ? AppColors.teal.withValues(red: 1, green: 1, blue: 1, alpha: 0.08)
+                          ? AppColors.teal.withValues(
+                              red: 1, green: 1, blue: 1, alpha: 0.06)
                           : null,
-                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      padding: const EdgeInsets.all(AppTheme.spaceMd),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                       ),
+                      alignment: Alignment.centerLeft,
                     ),
                   ),
                 ),
               );
-            }),
-            const SizedBox(height: 32),
+            }).toList(),
+            const SizedBox(height: AppTheme.spaceXl),
             SizedBox(
               width: double.infinity,
-              child: FilledButton.icon(
+              child: AppButton(
+                variant: ButtonVariant.primary,
                 onPressed: _selectedLevel == null
                     ? null
                     : () {
@@ -111,35 +138,31 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                           },
                         );
                       },
+                child: const Text('Bilgiyi göster'),
                 icon: const Icon(Icons.visibility),
-                label: const Text('Bilgiyi göster'),
-                style: FilledButton.styleFrom(
-                  backgroundColor: _selectedLevel == null
-                      ? AppColors.neutral
-                      : AppColors.teal,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+            ),
+            const SizedBox(height: AppTheme.spaceMd),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(AppTheme.spaceMd),
+              decoration: BoxDecoration(
+                color: AppColors.lightTealCard,
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              ),
+              child: const Text(
+                'Bu sürüm başlangıç prototipidir. Gerçek eser içeriği müze tarafından '
+                'doğrulanmadan önce örnek olarak gösterilmektedir.',
+                style: TextStyle(
+                  color: Color(0xFF315A56),
+                  fontSize: 13,
+                  height: 1.5,
                 ),
               ),
             ),
-            const SizedBox(height: 24),
-            _buildPrototypeNote(),
           ],
         ),
       ),
     );
   }
-
-  Widget _buildPrototypeNote() => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: AppColors.lightTealCard,
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: const Text(
-      'Bu sürüm başlangıç prototipidir. Gerçek eser içeriği müze tarafından '
-      'doğrulanmadan önce örnek olarak gösterilmektedir.',
-      style: TextStyle(color: Color(0xFF315A56), height: 1.4),
-    ),
-  );
 }

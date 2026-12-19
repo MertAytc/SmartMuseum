@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../models/artwork.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
+import '../widgets/app_button.dart';
 
 /// Soru-cevap ekranı.
 ///
@@ -29,8 +31,8 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
+      backgroundColor: AppColors.surface,
       appBar: AppBar(
         title: const Text('Soru sorun'),
         leading: IconButton(
@@ -43,29 +45,27 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(AppTheme.spaceLg),
                 children: [
                   Text(
                     '${widget.artwork.title} hakkında sorunuzu yazın.',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: AppColors.ink,
-                    ),
+                    style: AppTheme.styleTitle,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppTheme.spaceSm),
                   Text(
                     'Yanıtlar yalnızca müze tarafından doğrulanmış eser kaydına '
                     'dayanır. Kaynakta bilgi yoksa söyleriz, uydurmuyoruz.',
-                    style: theme.textTheme.bodyLarge?.copyWith(
+                    style: AppTheme.styleBodySmall.copyWith(
                       color: AppColors.mutedText,
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppTheme.spaceXl),
                   TextField(
                     controller: _controller,
                     decoration: InputDecoration(
                       hintText: 'Sorunuzu buraya yazın',
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                         borderSide: const BorderSide(color: AppColors.hairline),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
@@ -75,87 +75,99 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                     ),
                     maxLines: 4,
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: AppTheme.spaceMd),
                   SizedBox(
                     width: double.infinity,
-                    child: FilledButton.icon(
+                    child: AppButton(
+                      variant: ButtonVariant.primary,
                       onPressed: _isSending ? null : _sendQuestion,
+                      child: const Text('Gönder'),
                       icon: _isSending
                           ? const SizedBox(
                               width: 18,
                               height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
                             )
                           : const Icon(Icons.send),
-                      label: const Text('Gönder'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.teal,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: AppTheme.spaceLg),
                   _buildAnswerPlaceholder(),
                 ],
               ),
             ),
-            _buildTranscriptBar(theme),
+            _buildTranscriptBar(),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildAnswerPlaceholder() => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(18),
-    decoration: BoxDecoration(
-      color: AppColors.lightTealCard,
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: AppColors.hairline),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            const Icon(Icons.chat_bubble_outline, size: 18, color: AppColors.teal),
-            const SizedBox(width: 8),
-            Text(
-              'Yanıt',
-              style: themeTextStyle(context).titleMedium?.copyWith(
-                color: AppColors.ink,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        const Text(
-          'Henüz soru gönderilmedi. '
-          'Doğrulanmış içerik yoksa "Bu konuda doğrulanmış bilgim yok" cevabı alacaksınız.',
-          style: TextStyle(fontSize: 14, color: AppColors.secondaryText),
-        ),
-      ],
-    ),
-  );
-
-  TextTheme themeTextStyle(BuildContext context) => Theme.of(context).textTheme;
-
-  Widget _buildTranscriptBar(ThemeData theme) {
+  Widget _buildAnswerPlaceholder() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.lightTealCard,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.chat_bubble_outline,
+                size: 18,
+                color: AppColors.teal,
+              ),
+              const SizedBox(width: AppTheme.spaceXs),
+              Text(
+                'Yanıt',
+                style: AppTheme.styleTitle.copyWith(fontSize: 16),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceSm),
+          const Text(
+            'Henüz soru gönderilmedi. '
+            'Doğrulanmış içerik yoksa "Bu konuda doğrulanmış bilgim yok" cevabı alacaksınız.',
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.secondaryText,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTranscriptBar() {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spaceMd,
+        vertical: AppTheme.spaceSm,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: AppColors.hairline)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.mic_none, size: 20, color: AppColors.secondaryText),
-          const SizedBox(width: 10),
+          const Icon(
+            Icons.mic_none,
+            size: 20,
+            color: AppColors.secondaryText,
+          ),
+          const SizedBox(width: AppTheme.spaceXs),
           Text(
             'Sesli soru kullanılabilir olduğunda burada görünür.',
-            style: theme.textTheme.bodyMedium?.copyWith(
+            style: AppTheme.styleBodySmall.copyWith(
               color: AppColors.mutedText,
             ),
           ),
@@ -169,13 +181,15 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
     if (q.isEmpty) return;
     setState(() => _isSending = true);
     try {
-      // Gerçek yanıt motoru yok: doğrulanmış içerik varsayılan olarak yok.
       await Future<void>.delayed(const Duration(seconds: 1));
       if (!mounted) return;
       _controller.clear();
       showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+          ),
           title: const Text('Yanıt'),
           content: const Text(
             'Bu konuda doğrulanmış bilgim yok. '
