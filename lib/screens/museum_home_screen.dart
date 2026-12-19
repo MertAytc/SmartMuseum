@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../data/demo_artworks.dart';
 import '../models/artwork.dart';
 import '../services/beacon_scanner.dart';
+import '../theme/app_colors.dart';
 
 class MuseumHomeScreen extends StatefulWidget {
   const MuseumHomeScreen({super.key});
@@ -24,6 +25,13 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   @override
   void initState() {
     super.initState();
+
+    // Örnek beacon -> eser eşlemesini kaydet. Gerçek kurumda bu değerler
+    // etiketlerin advertising kimlikleriyle değiştirilmelidir.
+    for (final entry in demoBeaconToArtwork.entries) {
+      _scanner.registerBeacon(entry.key, entry.value);
+    }
+
     _subscription = _scanner.observations.listen(
       (items) {
         if (mounted) setState(() => _nearby = items);
@@ -61,7 +69,8 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
       if (mounted) {
         setState(() {
           _scanning = false;
-          _scanMessage = error.toString().replaceFirst('Bad state: ', '');
+          final message = error.toString();
+          _scanMessage = message.replaceFirst('BeaconScannerException: ', '');
         });
       }
     }
@@ -79,12 +88,12 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFE1EFEB),
+                color: AppColors.lightTealCard,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(
                 Icons.museum_outlined,
-                color: Color(0xFF087E79),
+                color: AppColors.teal,
               ),
             ),
             const SizedBox(width: 10),
@@ -104,9 +113,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         ],
       ),
       body: SafeArea(
-        child: _showCollection
-            ? _buildCollection(theme)
-            : _buildDiscover(theme),
+        child: _showCollection ? _buildCollection(theme) : _buildDiscover(theme),
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _showCollection ? 1 : 0,
@@ -125,6 +132,12 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
 
   Widget _buildDiscover(ThemeData theme) {
     final strongest = _nearby.isEmpty ? null : _nearby.first;
+    final matched = strongest != null && strongest.artworkId != null
+        ? demoArtworks.firstWhere(
+            (a) => a.id == strongest.artworkId,
+            orElse: () => demoArtworks.first,
+          )
+        : null;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
       children: [
@@ -136,19 +149,19 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         Text(
           'Yakındaki eseri bul, kısa bilgiden başla; istersen oku veya dinle.',
           style: theme.textTheme.bodyLarge?.copyWith(
-            color: const Color(0xFF667986),
+            color: AppColors.mutedText,
           ),
         ),
         const SizedBox(height: 22),
         _buildScanCard(theme),
         const SizedBox(height: 16),
-        if (strongest != null) _buildNearbyCard(theme, strongest),
+        if (strongest != null) _buildNearbyCard(theme, strongest, matched: matched),
         if (_scanMessage != null) _buildMessage(_scanMessage!),
         if (_nearby.isNotEmpty) ...[
           const SizedBox(height: 20),
           Text('Tarama sonuçları', style: theme.textTheme.titleLarge),
           const SizedBox(height: 8),
-          ..._nearby.map((beacon) => _buildBeaconRow(beacon)),
+          ..._nearby.map((beacon) => _buildBeaconRow(theme, beacon)),
         ],
         const SizedBox(height: 24),
         Row(
@@ -162,8 +175,52 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
           ],
         ),
         ...demoArtworks.take(2).map((artwork) => _artworkTile(artwork)),
+        const SizedBox(height: 16),
+        _buildAlternativeActions(theme),
         const SizedBox(height: 12),
         _buildPrototypeNote(),
+      ],
+    );
+  }
+
+  Widget _buildAlternativeActions(ThemeData theme) {
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () {
+              // QR tarama henüz prototipte yok; kullanıcıya net bilgi ver.
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'QR tarama sonraki prototip adımında eklenecek. '
+                    'Listeden seçim yapabilirsiniz.',
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.qr_code_scanner, size: 20),
+            label: const Text('QR ile eser seç'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.secondaryText,
+              side: const BorderSide(color: AppColors.hairline),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () => setState(() => _showCollection = true),
+            icon: const Icon(Icons.list, size: 20),
+            label: const Text('Listeden seç'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.secondaryText,
+              side: const BorderSide(color: AppColors.hairline),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -173,7 +230,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF173A50), Color(0xFF087E79)],
+          colors: [Color(0xFF173A50), AppColors.teal],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -224,74 +281,204 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
     );
   }
 
-  Widget _buildNearbyCard(ThemeData theme, BeaconObservation beacon) {
+  Widget _buildNearbyCard(
+    ThemeData theme,
+    BeaconObservation beacon, {
+    Artwork? matched,
+  }) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(18),
-        child: Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: const Color(0xFFEAF2EF),
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: const Icon(Icons.sensors, color: Color(0xFF087E79)),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.lightTealCard,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: const Icon(Icons.sensors, color: AppColors.teal),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            'Yakında bir beacon var',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: _proximityColor(beacon.proximity)
+                                  .withValues(red: 1, green: 1, blue: 1, alpha: 0.12),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              beacon.proximityLabel,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: _proximityColor(beacon.proximity),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Bu cihaz henüz bir eserle eşleştirilmedi. ID: ${beacon.id}',
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Sinyal: ${beacon.rssi} dBm',
+                        style: theme.textTheme.labelMedium,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Yakında bir beacon var',
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Bu cihaz henüz bir eserle eşleştirilmedi. ID: ${beacon.id}',
-                    style: theme.textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Sinyal: ${beacon.rssi} dBm',
-                    style: theme.textTheme.labelMedium,
-                  ),
-                ],
+            if (matched != null) ...[
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.lightTealCard,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.article,
+                          size: 16,
+                          color: AppColors.teal,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Eşleşen eser: ${matched.title}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      matched.descriptionShort,
+                      style: theme.textTheme.bodyMedium,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
     );
   }
 
-  Widget _buildBeaconRow(BeaconObservation beacon) {
+  Widget _buildBeaconRow(ThemeData theme, BeaconObservation beacon) {
+    final matched = demoArtworks.firstWhere(
+      (a) => a.id == beacon.artworkId,
+      orElse: () => Artwork(
+        id: '',
+        title: '',
+        artist: '',
+        period: '',
+        descriptionShort: '',
+        descriptionMedium: '',
+        descriptionLong: '',
+        image: '',
+        availableLanguages: const [],
+        verifiedSource: false,
+        icon: '❓',
+      ),
+    );
+    final hasMatch = beacon.artworkId != null && matched.id.isNotEmpty;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xFFEAF2EF),
-          child: Icon(Icons.bluetooth, color: Color(0xFF087E79)),
+        leading: CircleAvatar(
+          backgroundColor: AppColors.lightTealCard,
+          child: Icon(
+            hasMatch ? matchIconFor(matched) : Icons.bluetooth,
+            color: AppColors.teal,
+          ),
         ),
-        title: Text(beacon.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-        subtitle: Text(beacon.id, maxLines: 1, overflow: TextOverflow.ellipsis),
-        trailing: Text('${beacon.rssi} dBm'),
+        title: Text(
+          beacon.name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          '${beacon.id}  ·  ${beacon.rssi} dBm  ·  ${beacon.proximityLabel}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: hasMatch
+            ? const Icon(Icons.check_circle, color: AppColors.teal)
+            : const Icon(Icons.chevron_right),
+        onTap: hasMatch ? () => _showArtwork(matched) : null,
       ),
     );
+  }
+
+  IconData matchIconFor(Artwork artwork) {
+    switch (artwork.icon) {
+      case '🖼️':
+        return Icons.image;
+      case '🏺':
+        return Icons.art_track;
+      case '🗿':
+        return Icons.article;
+      default:
+        return Icons.article;
+    }
   }
 
   Widget _buildMessage(String message) => Container(
     margin: const EdgeInsets.only(top: 12),
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF2E5),
+      color: AppColors.warmCreamNote,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Text(message, style: const TextStyle(color: Color(0xFF774A1C))),
   );
+
+  Color _proximityColor(BeaconProximity p) {
+    switch (p) {
+      case BeaconProximity.immediate:
+        return AppColors.success;
+      case BeaconProximity.near:
+        return AppColors.infoBlue;
+      case BeaconProximity.far:
+        return AppColors.warning;
+      case BeaconProximity.unknown:
+        return AppColors.neutral;
+    }
+  }
 
   Widget _buildCollection(ThemeData theme) {
     return ListView(
@@ -331,7 +518,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         ),
         subtitle: Text(
           expanded
-              ? '${artwork.artist}\n${artwork.description}'
+              ? '${artwork.artist}\n${artwork.descriptionShort}'
               : artwork.period,
           maxLines: expanded ? 4 : 1,
           overflow: TextOverflow.ellipsis,
@@ -346,7 +533,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   Widget _buildPrototypeNote() => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: const Color(0xFFEAF2EF),
+      color: AppColors.lightTealCard,
       borderRadius: BorderRadius.circular(14),
     ),
     child: const Text(
@@ -356,51 +543,9 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   );
 
   void _showArtwork(Artwork artwork) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(22, 8, 22, 30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              artwork.title,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(artwork.artist, style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: 16),
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'Kısa', label: Text('Kısa')),
-                ButtonSegment(value: 'Orta', label: Text('Orta')),
-                ButtonSegment(value: 'Uzun', label: Text('Uzun')),
-              ],
-              selected: const {'Kısa'},
-              onSelectionChanged: (_) {},
-            ),
-            const SizedBox(height: 16),
-            Text(
-              artwork.description,
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 14),
-            OutlinedButton.icon(
-              onPressed: () => ScaffoldMessenger.of(this.context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Sesli anlatım sonraki prototip adımında eklenecek.',
-                  ),
-                ),
-              ),
-              icon: const Icon(Icons.headphones),
-              label: const Text('Dinle'),
-            ),
-          ],
-        ),
-      ),
+    Navigator.of(context).pushNamed(
+      '/verification',
+      arguments: artwork,
     );
   }
 
