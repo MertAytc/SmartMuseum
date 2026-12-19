@@ -11,6 +11,14 @@ import '../widgets/app_button.dart';
 import '../widgets/scan_status_card.dart';
 import '../widgets/status_badge.dart';
 
+/// Etkileşim modu — araştırma için iki farklı yaklaşımları destekler.
+enum InteractionMode {
+  /// Design A: BLE beacon otomatik olarak eseri önerir (yakınlık tabanlı).
+  proximity,
+  /// Design B: Kullanıcı manuel seçim yapar (QR, sesli, liste).
+  manual,
+}
+
 class MuseumHomeScreen extends StatefulWidget {
   const MuseumHomeScreen({super.key});
 
@@ -25,6 +33,10 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   bool _scanning = false;
   bool _showCollection = false;
   String? _scanMessage;
+
+  /// Interaction modu: Design A (yakınlık tabanlı otomatik öneri) veya
+  /// Design B (kullanıcı başlatılan manuel seçim).
+  InteractionMode _interactionMode = InteractionMode.proximity;
 
   @override
   void initState() {
@@ -49,6 +61,56 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
     _subscription?.cancel();
     _scanner.dispose();
     super.dispose();
+  }
+
+  void _showInteractionModeMenu() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        ),
+        title: Text(
+          'Etkileşim modu',
+          style: AppTheme.styleScreenTitle.copyWith(fontSize: 20),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.bluetooth, color: AppColors.primaryTeal),
+              title: const Text('Otomatik Beacon Önerisi'),
+              subtitle: const Text('Yakındaki eseri otomatik önerir'),
+              trailing: _interactionMode == InteractionMode.proximity
+                  ? const Icon(Icons.check, color: AppColors.primaryTeal)
+                  : null,
+              onTap: () {
+                setState(() => _interactionMode = InteractionMode.proximity);
+                Navigator.of(dialogContext).pop();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.list, color: AppColors.deepTeal),
+              title: const Text('Manuel Seçim'),
+              subtitle: const Text('QR, sesli veya listeden seçin'),
+              trailing: _interactionMode == InteractionMode.manual
+                  ? const Icon(Icons.check, color: AppColors.deepTeal)
+                  : null,
+              onTap: () {
+                setState(() => _interactionMode = InteractionMode.manual);
+                Navigator.of(dialogContext).pop();
+              },
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Kapat'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _toggleScan() async {
@@ -119,6 +181,13 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
             ),
           ),
           const SizedBox(width: AppTheme.spaceSm),
+          IconButton(
+            onPressed: _showInteractionModeMenu,
+            icon: const Icon(Icons.tune, size: 20),
+            color: AppColors.mutedText,
+            tooltip: 'Etkileşim modu',
+          ),
+          const SizedBox(width: AppTheme.spaceSm),
         ],
       ),
       body: SafeArea(
@@ -145,6 +214,14 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   }
 
   Widget _buildDiscover(ThemeData theme) {
+    if (_interactionMode == InteractionMode.manual) {
+      return _buildDiscoverManual(theme);
+    }
+    return _buildDiscoverProximity(theme);
+  }
+
+  /// Design A — Yakınlık tabanlı otomatik öneri.
+  Widget _buildDiscoverProximity(ThemeData theme) {
     final strongest = _nearby.isEmpty ? null : _nearby.first;
     final matched = strongest != null && strongest.artworkId != null
         ? demoArtworks.firstWhere(
@@ -159,12 +236,12 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
       children: [
         // Başlık ve kısa açıklama
         Text(
-          'Müzeyi kendi ritminde keşfet',
+          'Discover nearby art',
           style: AppTheme.styleDisplay,
         ),
         const SizedBox(height: AppTheme.spaceSm),
         Text(
-          'Yakındaki eseri bul, kısa bilgiden başla; istersen oku veya dinle.',
+          'Move closer to an artwork to discover its story.',
           style: AppTheme.styleSupporting.copyWith(
             color: AppColors.mutedText,
           ),
@@ -190,7 +267,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
 
         if (_nearby.isNotEmpty) ...[
           const SizedBox(height: AppTheme.spaceLg),
-          Text('Yakındaki cihazlar', style: AppTheme.styleScreenTitle),
+          Text('Nearby devices', style: AppTheme.styleScreenTitle),
           const SizedBox(height: AppTheme.spaceSm),
           ..._nearby.map((beacon) => _buildBeaconRow(theme, beacon)),
         ] else if (_scanning == false && _nearby.isEmpty && _scanMessage == null) ...[
@@ -208,18 +285,139 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Örnek eser akışı', style: AppTheme.styleScreenTitle),
+            Text('Artworks', style: AppTheme.styleScreenTitle),
             TextButton(
               onPressed: () => setState(() => _showCollection = true),
-              child: const Text('Tümünü gör'),
+              child: const Text('View all'),
             ),
           ],
         ),
         const SizedBox(height: AppTheme.spaceSm),
         ...demoArtworks.take(2).map((artwork) => _artworkTile(artwork)),
         const SizedBox(height: AppTheme.spaceMd),
-        _buildPrototypeNote(),
       ],
+    );
+  }
+
+  /// Design B — Kullanıcı başlatılan manuel seçim.
+  Widget _buildDiscoverManual(ThemeData theme) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceLg,
+          AppTheme.spaceLg, AppTheme.spaceXl),
+      children: [
+        // Başlık ve kısa açıklama
+        Text(
+          'Choose an artwork',
+          style: AppTheme.styleDisplay,
+        ),
+        const SizedBox(height: AppTheme.spaceSm),
+        Text(
+          'Select how you would like to explore the museum.',
+          style: AppTheme.styleSupporting.copyWith(
+            color: AppColors.mutedText,
+          ),
+        ),
+        const SizedBox(height: AppTheme.spaceXxl),
+
+        // Üç büyük seçenek
+        _buildOptionCard(
+          theme,
+          icon: Icons.qr_code_scanner,
+          title: 'Scan QR Code',
+          subtitle: 'Align the artwork QR code within the frame.',
+          onPressed: () => Navigator.of(context).pushNamed('/qr'),
+        ),
+        const SizedBox(height: AppTheme.spaceMd),
+        _buildOptionCard(
+          theme,
+          icon: Icons.mic,
+          title: 'Press to Speak',
+          subtitle: 'Ask about an artwork using your voice.',
+          onPressed: () => Navigator.of(context).pushNamed('/qa'),
+        ),
+        const SizedBox(height: AppTheme.spaceMd),
+        _buildOptionCard(
+          theme,
+          icon: Icons.list,
+          title: 'Choose from List',
+          subtitle: 'Browse all artworks in the collection.',
+          onPressed: () => setState(() => _showCollection = true),
+        ),
+        const SizedBox(height: AppTheme.spaceXxl),
+
+        // Örnek eser akışı (alt kısımda, düşük ağırlık)
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text('Collection', style: AppTheme.styleScreenTitle),
+            TextButton(
+              onPressed: () => setState(() => _showCollection = true),
+              child: const Text('View all'),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppTheme.spaceSm),
+        ...demoArtworks.map((artwork) => _artworkTile(artwork)),
+        const SizedBox(height: AppTheme.spaceMd),
+      ],
+    );
+  }
+
+  /// Tek bir seçim seçeneği kartı (Design B).
+  Widget _buildOptionCard(
+    ThemeData theme, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onPressed,
+  }) {
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        onTap: onPressed,
+        child: Padding(
+          padding: const EdgeInsets.all(AppTheme.spaceLg),
+          child: Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: AppColors.softTeal,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: AppColors.primaryTeal, size: 26),
+              ),
+              const SizedBox(width: AppTheme.spaceMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.inkNavy,
+                      ),
+                    ),
+                    const SizedBox(height: AppTheme.spaceXs),
+                    Text(
+                      subtitle,
+                      style: AppTheme.styleSupporting,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: AppColors.mutedText),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -232,8 +430,8 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
             onPressed: () {
               Navigator.of(context).pushNamed('/qr');
             },
-            child: const Text('QR ile eser seç'),
             icon: const Icon(Icons.qr_code_scanner, size: 20),
+            child: const Text('QR ile eser seç'),
           ),
         ),
         const SizedBox(width: AppTheme.spaceSm),
@@ -241,8 +439,8 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
           child: AppButton(
             variant: ButtonVariant.outline,
             onPressed: () => setState(() => _showCollection = true),
-            child: const Text('Listeden seç'),
             icon: const Icon(Icons.list, size: 20),
+            child: const Text('Listeden seç'),
           ),
         ),
       ],
