@@ -230,14 +230,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
           child: AppButton(
             variant: ButtonVariant.outline,
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'QR tarama sonraki prototip adımında eklenecek. '
-                    'Listeden seçim yapabilirsiniz.',
-                  ),
-                ),
-              );
+              Navigator.of(context).pushNamed('/qr');
             },
             child: const Text('QR ile eser seç'),
             icon: const Icon(Icons.qr_code_scanner, size: 20),

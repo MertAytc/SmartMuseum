@@ -6,6 +6,7 @@ import 'screens/artwork_info_screen.dart';
 import 'screens/artwork_qa_screen.dart';
 import 'screens/artwork_verification_screen.dart';
 import 'screens/museum_home_screen.dart';
+import 'screens/qr_scanner_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -29,6 +30,10 @@ class SmartMuseumApp extends StatelessWidget {
             final artwork = settings.arguments as Artwork;
             return MaterialPageRoute(
               builder: (_) => ArtworkVerificationScreen(artwork: artwork),
+            );
+          case '/qr':
+            return MaterialPageRoute(
+              builder: (_) => const QrScannerScreen(),
             );
           case '/detail-level':
             final artwork = settings.arguments as Artwork;
