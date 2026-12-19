@@ -155,3 +155,24 @@ class BeaconObservation {
 - iOS'ta CoreLocation ve iBeacon desteği gerekip gerekmediği.
 - UWB mesafe ölçümü telefon/firmware ile doğrulanmadan kullanılmayacak.
 - API anahtarı veya gizli bilgi uygulama içine konulmayacak.
+
+---
+
+## 10. Yeni ekranlar ve modaliteler (eklenen)
+
+### QR tarama ekranı (`QrScannerScreen`)
+- Kamera erişimi bu prototipte yok; "Kamera erişimi yok" uyarısı gösterilir.
+- Örnek eserler doğrulama ekranına (`/verification`) yönlendirilir.
+- Gerçek kamera entegrasyonu sonraki aşama; duruş dürüstçe "prototip" olarak işaretlenir.
+
+### Sesli soru girişi (`ArtworkQAScreen`)
+- Mikrofon düğmesiyle isteğe bağlı sesli soru girişi.
+- Konuşma metni kullanıcıya gösterilir; kullanıcı düzeltip onaylamadan soru gönderilmez.
+- Ses tanınamama durumunda metinle yazma alternatifi sunulur.
+- "Konuşuyorunuzu dinliyorum…" yükleniyor durumu; mikrofon kapalı durumuna geçişli buton.
+
+### Eser detay ekranı iyileştirmeleri (`ArtworkInfoScreen`)
+- Açıklama genişletilebilir: "Daha fazla bilgi / Daha az" toggle (Kısa/Orta/Uzun → Uzun geçişi).
+- "Dinle/Duraklat" kontrolleri, ilerleme çubuğu; ses otomatik başlamaz.
+- "Ses oynatılamıyor" hata durumu + "Tekrar dene" butonu.
+- Soru-cevap bölümü bilgi içeriğinden görsel olarak ayrı.
