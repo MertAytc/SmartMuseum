@@ -6,7 +6,8 @@ import '../theme/app_theme.dart';
 /// Uygulama genelinde kullanılan birleşik buton bileşeni.
 ///
 /// [variant] ile primary (teal), secondary (gold vurgulu) veya outline
-/// stilleri seçilebilir.
+/// stilleri seçilebilir. Tüm butonlar minimum 48×48 dp dokunma alanı ve
+/// 54 dp yüksekliğe sahiptir.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -65,12 +66,13 @@ class AppButton extends StatelessWidget {
         return FilledButton(
           onPressed: effectiveOnPressed,
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.teal,
+            backgroundColor: AppColors.primaryTeal,
             foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(vertical: 17),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
+            minimumSize: const Size(double.infinity, AppTheme.buttonHeight),
           ),
           child: content,
         );
@@ -78,12 +80,13 @@ class AppButton extends StatelessWidget {
         return FilledButton(
           onPressed: effectiveOnPressed,
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.gold,
+            backgroundColor: AppColors.goldAccent,
             foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(vertical: 17),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
+            minimumSize: const Size(double.infinity, AppTheme.buttonHeight),
           ),
           child: content,
         );
@@ -91,12 +94,13 @@ class AppButton extends StatelessWidget {
         return OutlinedButton(
           onPressed: effectiveOnPressed,
           style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.secondaryText,
-            side: const BorderSide(color: AppColors.hairline),
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            foregroundColor: AppColors.inkNavy,
+            side: const BorderSide(color: AppColors.border),
+            padding: const EdgeInsets.symmetric(vertical: 17),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
+            minimumSize: const Size(double.infinity, AppTheme.buttonHeight),
           ),
           child: content,
         );

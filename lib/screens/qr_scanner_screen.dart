@@ -30,13 +30,13 @@ class QrScannerScreen extends StatelessWidget {
           children: [
             Text(
               'QR kodunu okutun',
-              style: AppTheme.styleHeadline,
+              style: AppTheme.styleDisplay,
             ),
             const SizedBox(height: AppTheme.spaceSm),
             Text(
               'Kamera erişimi bu prototipte henüz entegre edilmedi. '
               'Aşağıdan örnek bir eser seçebilir veya manuel olarak geçebilirsiniz.',
-              style: AppTheme.styleBodySmall.copyWith(
+              style: AppTheme.styleSupporting.copyWith(
                 color: AppColors.mutedText,
               ),
             ),
@@ -48,15 +48,15 @@ class QrScannerScreen extends StatelessWidget {
                     width: 180,
                     height: 180,
                     decoration: BoxDecoration(
-                      color: AppColors.lightTealCard,
+                      color: AppColors.softTeal,
                       borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-                      border: Border.all(color: AppColors.hairline),
+                      border: Border.all(color: AppColors.border),
                     ),
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.qr_code,
                       size: 64,
-                      color: AppColors.teal,
+                      color: AppColors.primaryTeal,
                     ),
                   ),
                   const SizedBox(height: AppTheme.spaceMd),
@@ -65,7 +65,7 @@ class QrScannerScreen extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.secondaryText,
+                      color: AppColors.mutedText,
                     ),
                   ),
                 ],
@@ -74,7 +74,7 @@ class QrScannerScreen extends StatelessWidget {
             const SizedBox(height: AppTheme.spaceXxl),
             Text(
               'Örnek eserler',
-              style: AppTheme.styleTitle,
+              style: AppTheme.styleScreenTitle,
             ),
             const SizedBox(height: AppTheme.spaceSm),
             ...demoArtworks.map((artwork) {
@@ -100,7 +100,7 @@ class QrScannerScreen extends StatelessWidget {
                               artwork.title,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.ink,
+                                color: AppColors.inkNavy,
                               ),
                             ),
                             const SizedBox(height: AppTheme.spaceXs),
@@ -128,7 +128,7 @@ class QrScannerScreen extends StatelessWidget {
   Widget _buildPrototypeNote() => Container(
     padding: const EdgeInsets.all(AppTheme.spaceMd),
     decoration: BoxDecoration(
-      color: AppColors.lightTealCard,
+      color: AppColors.softTeal,
       borderRadius: BorderRadius.circular(AppTheme.radiusMd),
     ),
     child: const Text(

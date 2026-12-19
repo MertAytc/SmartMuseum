@@ -52,13 +52,13 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                 children: [
                   Text(
                     '${widget.artwork.title} hakkında sorunuzu yazın.',
-                    style: AppTheme.styleTitle,
+                    style: AppTheme.styleScreenTitle,
                   ),
                   const SizedBox(height: AppTheme.spaceSm),
                   Text(
                     'Yanıtlar yalnızca müze tarafından doğrulanmış eser kaydına '
                     'dayanır. Kaynakta bilgi yoksa söyleriz, uydurmuyoruz.',
-                    style: AppTheme.styleBodySmall.copyWith(
+                    style: AppTheme.styleSupporting.copyWith(
                       color: AppColors.mutedText,
                     ),
                   ),
@@ -69,7 +69,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                       hintText: 'Sorunuzu buraya yazın',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                        borderSide: const BorderSide(color: AppColors.hairline),
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -116,9 +116,9 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
-        color: AppColors.lightTealCard,
+        color: AppColors.softTeal,
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        border: Border.all(color: AppColors.hairline),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,12 +128,12 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
               const Icon(
                 Icons.chat_bubble_outline,
                 size: 18,
-                color: AppColors.teal,
+                color: AppColors.primaryTeal,
               ),
               const SizedBox(width: AppTheme.spaceXs),
               Text(
                 'Yanıt',
-                style: AppTheme.styleTitle.copyWith(fontSize: 16),
+                style: AppTheme.styleScreenTitle.copyWith(fontSize: 16),
               ),
             ],
           ),
@@ -143,7 +143,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
             'Doğrulanmış içerik yoksa "Bu konuda doğrulanmış bilgim yok" cevabı alacaksınız.',
             style: TextStyle(
               fontSize: 14,
-              color: AppColors.secondaryText,
+              color: AppColors.mutedText,
               height: 1.5,
             ),
           ),
@@ -160,19 +160,19 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
       ),
       decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.hairline)),
+        border: Border(top: BorderSide(color: AppColors.border)),
       ),
       child: Row(
         children: [
           const Icon(
             Icons.mic_none,
             size: 20,
-            color: AppColors.secondaryText,
+            color: AppColors.mutedText,
           ),
           const SizedBox(width: AppTheme.spaceXs),
           Text(
             'Sesli soru kullanılabilir olduğunda burada görünür.',
-            style: AppTheme.styleBodySmall.copyWith(
+            style: AppTheme.styleSupporting.copyWith(
               color: AppColors.mutedText,
             ),
           ),
@@ -190,21 +190,21 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
             const Icon(
               Icons.mic,
               size: 20,
-              color: AppColors.teal,
+              color: AppColors.primaryTeal,
             ),
             const SizedBox(width: AppTheme.spaceXs),
             Text(
               'Sesli soru (isteğe bağlı)',
-              style: AppTheme.styleTitle.copyWith(fontSize: 16),
+              style: AppTheme.styleScreenTitle.copyWith(fontSize: 16),
             ),
             const Spacer(),
             if (!_isListening)
               TextButton.icon(
                 onPressed: _startListening,
-                icon: const Icon(Icons.mic, size: 20, color: AppColors.teal),
+                icon: const Icon(Icons.mic, size: 20, color: AppColors.primaryTeal),
                 label: const Text('Konuşmaya başla'),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.teal,
+                  foregroundColor: AppColors.primaryTeal,
                   padding: EdgeInsets.zero,
                 ),
               ),
@@ -226,9 +226,9 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(AppTheme.spaceMd),
             decoration: BoxDecoration(
-              color: AppColors.lightTealCard,
+              color: AppColors.softTeal,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-              border: Border.all(color: AppColors.hairline),
+              border: Border.all(color: AppColors.border),
             ),
             child: const Row(
               children: [
@@ -240,7 +240,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                 SizedBox(width: AppTheme.spaceSm),
                 Text(
                   'Konuşuyorunuzu dinliyorum…',
-                  style: TextStyle(fontSize: 13, color: AppColors.secondaryText),
+                  style: TextStyle(fontSize: 13, color: AppColors.mutedText),
                 ),
               ],
             ),
@@ -283,7 +283,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(AppTheme.spaceMd),
             decoration: BoxDecoration(
-              color: AppColors.lightTealCard,
+              color: AppColors.softTeal,
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
             ),
             child: Column(
@@ -294,7 +294,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                     const Icon(
                       Icons.transcribe,
                       size: 16,
-                      color: AppColors.teal,
+                      color: AppColors.primaryTeal,
                     ),
                     const SizedBox(width: AppTheme.spaceXs),
                     Text(
@@ -302,7 +302,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.ink,
+                        color: AppColors.inkNavy,
                       ),
                     ),
                   ],
@@ -321,8 +321,8 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                         icon: const Icon(Icons.check, size: 18),
                         label: const Text('Onayla ve gönder'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.teal,
-                          side: const BorderSide(color: AppColors.hairline),
+                          foregroundColor: AppColors.primaryTeal,
+                          side: const BorderSide(color: AppColors.border),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                       ),
@@ -334,8 +334,8 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                         icon: const Icon(Icons.refresh, size: 18),
                         label: const Text('Tekrar dinle'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.secondaryText,
-                          side: const BorderSide(color: AppColors.hairline),
+                          foregroundColor: AppColors.mutedText,
+                          side: const BorderSide(color: AppColors.border),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                       ),

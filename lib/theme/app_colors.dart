@@ -1,40 +1,48 @@
 import 'package:flutter/material.dart';
 
-/// SmartMuseum tasarım sisteminin renk paleti (DESIGN.md).
+/// SmartMuseum tasarım sisteminin renk paleti (DESIGN.md + Interaction Design Draft).
 ///
-/// - Kırık beyaz / taş tonları: arka plan ve yüzeyler
-/// - Koyu mürekkep mavi: başlıklar ve temel metin
-/// - Koyu teal: birincil eylemler, etkin durumlar, ikon vurguları
-/// - Altın / bronz: yalnızca küçük vurgular
+/// Premium müze galerisi hissi: kırık sıcak arka plan, mürekkep mavi ve ölçülü teal.
 class AppColors {
-  /// Kırık beyaz / taş arkaplanı
-  static const Color surface = Color(0xFFF8F7F3);
+  /// Sıcak kırık arka plan
+  static const Color warmBackground = Color(0xFFFAF8F2);
 
-  /// Koyu mürekkep mavi — başlıklar, temel metin
-  static const Color ink = Color(0xFF18324B);
+  /// Mükrekkep mavi — başlıklar ve temel metin
+  static const Color inkNavy = Color(0xFF102B35);
 
-  /// Koyu teal — birincil eylemler, etkin durumlar
-  static const Color teal = Color(0xFF087E79);
+  /// Birincil teal — birincil eylemler
+  static const Color primaryTeal = Color(0xFF006B62);
 
-  /// Altın / bronz — yalnızca küçük vurgular (asla ana renk olarak kullanılmaz)
-  static const Color gold = Color(0xFFC59155);
+  /// Koyu teal — vurgu ve aktive durumlar
+  static const Color deepTeal = Color(0xFF00564F);
 
-  /// Açık teal kart / not kutusu arkaplanı
-  static const Color lightTealCard = Color(0xFFEAF2EF);
+  /// Beyaz yüzey
+  static const Color surface = Color(0xFFFFFFFF);
+
+  /// Açık teal kart / not kutusu
+  static const Color softTeal = Color(0xFFE3F1ED);
+
+  /// Geçiş / ikincil metin
+  static const Color mutedText = Color(0xFF47616A);
+
+  /// İnce kenar çizgisi
+  static const Color border = Color(0xFFD6E2DF);
+
+  /// Altın / bronz vurgusu — yalnızca küçük ayrıntılar
+  static const Color goldAccent = Color(0xFFC69B5B);
+
+  /// Hata rengi
+  static const Color error = Color(0xFFB42318);
+
+  /// Şeffaf beyaz overlay
+  static const Color surfaceWhite50 = Color(0x80FFFFFF);
+
+  /// Durum etiketi arkaplanı (hafif opacity)
+  static const Color statusBg = Color(0x1A006B62);
 
   /// Sıcak krem not / uyarı mesajı arkaplanı
   static const Color warmCreamNote = Color(0xFFFFF2E5);
 
-  /// İnce kenar çizgisi
-  static const Color hairline = Color(0xFFE7E9E5);
-
-  /// Semantik durum renkleri (her zaman etiketle desteklenir)
-  static const Color success = Color(0xFF2E7D32);
-  static const Color infoBlue = Color(0xFF1565C0);
-  static const Color warning = Color(0xFFF9A825);
+  /// Nötral / geçiş metin rengi
   static const Color neutral = Color(0xFF9E9E9E);
-
-  /// İkincil / gevşek metin
-  static const Color secondaryText = Color(0xFF586A78);
-  static const Color mutedText = Color(0xFF667986);
 }

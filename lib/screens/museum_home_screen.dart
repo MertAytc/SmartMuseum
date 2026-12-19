@@ -91,13 +91,13 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: AppColors.lightTealCard,
+                color: AppColors.softTeal,
                 borderRadius: BorderRadius.circular(AppTheme.radiusSm),
               ),
               alignment: Alignment.center,
               child: const Icon(
                 Icons.museum_outlined,
-                color: AppColors.teal,
+                color: AppColors.primaryTeal,
                 size: 20,
               ),
             ),
@@ -114,7 +114,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
             icon: const Icon(Icons.language, size: 18),
             label: const Text('TR'),
             style: TextButton.styleFrom(
-              foregroundColor: AppColors.secondaryText,
+              foregroundColor: AppColors.mutedText,
               padding: const EdgeInsets.symmetric(horizontal: 8),
             ),
           ),
@@ -160,12 +160,12 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         // Başlık ve kısa açıklama
         Text(
           'Müzeyi kendi ritminde keşfet',
-          style: AppTheme.styleHeadline,
+          style: AppTheme.styleDisplay,
         ),
         const SizedBox(height: AppTheme.spaceSm),
         Text(
           'Yakındaki eseri bul, kısa bilgiden başla; istersen oku veya dinle.',
-          style: AppTheme.styleBodySmall.copyWith(
+          style: AppTheme.styleSupporting.copyWith(
             color: AppColors.mutedText,
           ),
         ),
@@ -190,7 +190,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
 
         if (_nearby.isNotEmpty) ...[
           const SizedBox(height: AppTheme.spaceLg),
-          Text('Yakındaki cihazlar', style: AppTheme.styleTitle),
+          Text('Yakındaki cihazlar', style: AppTheme.styleScreenTitle),
           const SizedBox(height: AppTheme.spaceSm),
           ..._nearby.map((beacon) => _buildBeaconRow(theme, beacon)),
         ] else if (_scanning == false && _nearby.isEmpty && _scanMessage == null) ...[
@@ -208,7 +208,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Örnek eser akışı', style: AppTheme.styleTitle),
+            Text('Örnek eser akışı', style: AppTheme.styleScreenTitle),
             TextButton(
               onPressed: () => setState(() => _showCollection = true),
               child: const Text('Tümünü gör'),
@@ -267,13 +267,13 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                   width: 56,
                   height: 56,
                   decoration: BoxDecoration(
-                    color: AppColors.lightTealCard,
+                    color: AppColors.softTeal,
                     borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                   ),
                   alignment: Alignment.center,
                   child: const Icon(
                     Icons.sensors,
-                    color: AppColors.teal,
+                    color: AppColors.primaryTeal,
                     size: 24,
                   ),
                 ),
@@ -286,7 +286,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                         children: [
                           Text(
                             'Yakında bir beacon var',
-                            style: AppTheme.styleTitle.copyWith(
+                            style: AppTheme.styleScreenTitle.copyWith(
                               fontSize: 17,
                             ),
                           ),
@@ -300,7 +300,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                       const SizedBox(height: AppTheme.spaceXs),
                       Text(
                         'Bu cihaz henüz bir eserle eşleştirilmedi.',
-                        style: AppTheme.styleBodySmall.copyWith(
+                        style: AppTheme.styleSupporting.copyWith(
                           color: AppColors.mutedText,
                         ),
                       ),
@@ -325,7 +325,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppTheme.spaceMd),
                 decoration: BoxDecoration(
-                  color: AppColors.lightTealCard,
+                  color: AppColors.softTeal,
                   borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                 ),
                 child: Column(
@@ -336,14 +336,14 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                         const Icon(
                           Icons.article,
                           size: 16,
-                          color: AppColors.teal,
+                          color: AppColors.primaryTeal,
                         ),
                         const SizedBox(width: AppTheme.spaceXs),
                         Text(
                           'Eşleşen eser: ${matched.title}',
                           style: const TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: AppColors.ink,
+                            color: AppColors.inkNavy,
                           ),
                         ),
                       ],
@@ -351,7 +351,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                     const SizedBox(height: AppTheme.spaceXs),
                     Text(
                       matched.descriptionShort,
-                      style: AppTheme.styleBodySmall,
+                      style: AppTheme.styleSupporting,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -411,16 +411,16 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        border: Border.all(color: AppColors.hairline),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
           CircleAvatar(
             radius: 20,
-            backgroundColor: AppColors.lightTealCard,
+            backgroundColor: AppColors.softTeal,
             child: Icon(
               hasMatch ? matchIconFor(matched) : Icons.bluetooth,
-              color: AppColors.teal,
+              color: AppColors.primaryTeal,
               size: 20,
             ),
           ),
@@ -436,7 +436,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
-                    color: AppColors.ink,
+                    color: AppColors.inkNavy,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -455,7 +455,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
           if (hasMatch)
             const Icon(
               Icons.check_circle,
-              color: AppColors.teal,
+              color: AppColors.primaryTeal,
               size: 20,
             )
           else
@@ -473,7 +473,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
     return Container(
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
-        color: AppColors.lightTealCard,
+        color: AppColors.softTeal,
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
       ),
       child: Column(
@@ -486,14 +486,14 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
           const SizedBox(height: AppTheme.spaceMd),
           Text(
             'Henüz hiç beacon algılanmadı.',
-            style: AppTheme.styleTitle.copyWith(fontSize: 17),
+            style: AppTheme.styleScreenTitle.copyWith(fontSize: 17),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppTheme.spaceSm),
           Text(
             'Beacon taramayı başlatarak yakınındaki eserleri keşfedebilirsiniz. '
             'Eğer beacon bulunamazsa, listeden eser seçebilir veya QR ile seçim yapabilirsiniz.',
-            style: AppTheme.styleBodySmall.copyWith(
+            style: AppTheme.styleSupporting.copyWith(
               color: AppColors.mutedText,
             ),
             textAlign: TextAlign.center,
@@ -533,11 +533,11 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
     return ListView(
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       children: [
-        Text('Müze eserleri', style: AppTheme.styleHeadline),
+        Text('Müze eserleri', style: AppTheme.styleDisplay),
         const SizedBox(height: AppTheme.spaceSm),
         Text(
           'Prototip kayıtları — müze içeriğiyle değiştirilecek.',
-          style: AppTheme.styleBodySmall.copyWith(
+          style: AppTheme.styleSupporting.copyWith(
             color: AppColors.mutedText,
           ),
         ),
@@ -579,7 +579,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
               : artwork.period,
           maxLines: expanded ? 3 : 1,
           overflow: TextOverflow.ellipsis,
-          style: AppTheme.styleBodySmall,
+          style: AppTheme.styleSupporting,
         ),
         isThreeLine: expanded,
         trailing: const Icon(Icons.chevron_right, color: AppColors.mutedText),
@@ -591,7 +591,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   Widget _buildPrototypeNote() => Container(
     padding: const EdgeInsets.all(AppTheme.spaceMd),
     decoration: BoxDecoration(
-      color: AppColors.lightTealCard,
+      color: AppColors.softTeal,
       borderRadius: BorderRadius.circular(AppTheme.radiusMd),
     ),
     child: const Text(
@@ -628,7 +628,7 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
               ),
             ),
             ListTile(
-              leading: const Icon(Icons.check, color: AppColors.teal),
+              leading: const Icon(Icons.check, color: AppColors.primaryTeal),
               title: const Text('Türkçe'),
               onTap: () => Navigator.of(context).pop(),
             ),

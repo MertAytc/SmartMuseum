@@ -45,13 +45,13 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
           children: [
             Text(
               'Ne kadar bilgi istersiniz?',
-              style: AppTheme.styleHeadline,
+              style: AppTheme.styleDisplay,
             ),
             const SizedBox(height: AppTheme.spaceSm),
             Text(
               'Eser hakkında kısa, orta veya uzun bir açıklama seçebilirsiniz. '
               'Tercihiniz sadece bu esere özel bir ayar olarak kaydedilmez.',
-              style: AppTheme.styleBodySmall.copyWith(
+              style: AppTheme.styleSupporting.copyWith(
                 color: AppColors.mutedText,
               ),
             ),
@@ -66,7 +66,7 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                     onPressed: () => setState(() => _selectedLevel = level['value']),
                     icon: Icon(
                       isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-                      color: isSelected ? AppColors.teal : AppColors.secondaryText,
+                      color: isSelected ? AppColors.primaryTeal : AppColors.mutedText,
                     ),
                     label: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -82,7 +82,7 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                                   fontWeight: isSelected
                                       ? FontWeight.w800
                                       : FontWeight.w700,
-                                  color: isSelected ? AppColors.teal : AppColors.ink,
+                                  color: isSelected ? AppColors.primaryTeal : AppColors.inkNavy,
                                   fontSize: 17,
                                 ),
                               ),
@@ -99,17 +99,17 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                           ),
                         ),
                         if (isSelected)
-                          const Icon(Icons.check, size: 18, color: AppColors.teal),
+                          const Icon(Icons.check, size: 18, color: AppColors.primaryTeal),
                       ],
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.ink,
+                      foregroundColor: AppColors.inkNavy,
                       side: BorderSide(
-                        color: isSelected ? AppColors.teal : AppColors.hairline,
+                        color: isSelected ? AppColors.primaryTeal : AppColors.border,
                         width: isSelected ? 2 : 1,
                       ),
                       backgroundColor: isSelected
-                          ? AppColors.teal.withValues(
+                          ? AppColors.primaryTeal.withValues(
                               red: 1, green: 1, blue: 1, alpha: 0.06)
                           : null,
                       padding: const EdgeInsets.all(AppTheme.spaceMd),
@@ -147,7 +147,7 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(AppTheme.spaceMd),
               decoration: BoxDecoration(
-                color: AppColors.lightTealCard,
+                color: AppColors.softTeal,
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               ),
               child: const Text(

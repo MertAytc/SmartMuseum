@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
 
-/// Beacon tarama durum kartı.
+/// Beacon tarama durumu kartı.
 ///
 /// Gradient arka plan, açık durum metni ve belirgin bir eylem butonu
 /// içerir. Tüm durum metni teknik kod içermez.
@@ -26,11 +27,11 @@ class ScanStatusCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppTheme.spaceLg),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF173A50), Color(0xFF087E79)],
+          colors: [AppColors.deepTeal, AppColors.primaryTeal],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(AppTheme.radiusXl),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,7 +42,7 @@ class ScanStatusCard extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(red: 1, green: 1, blue: 1, alpha: 0.15),
+                  color: AppColors.surface.withValues(red: 1, green: 1, blue: 1, alpha: 0.15),
                   borderRadius: BorderRadius.circular(AppTheme.radiusSm),
                 ),
                 alignment: Alignment.center,
@@ -54,7 +55,7 @@ class ScanStatusCard extends StatelessWidget {
               const SizedBox(width: AppTheme.spaceSm),
               Expanded(
                 child: Text(
-                  isScanning ? 'Beacon aranıyor' : 'Yakınındaki eserleri bul',
+                  isScanning ? 'Yakındaki eserleri arıyor' : 'Yakınındaki eserleri bul',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
@@ -68,7 +69,7 @@ class ScanStatusCard extends StatelessWidget {
           const SizedBox(height: AppTheme.spaceSm),
           Text(
             isScanning
-                ? 'Telefon çevredeki BLE cihazlarını tarıyor.'
+                ? 'Telefon çevredeki beacon cihazlarını tarıyor.'
                 : 'Eser yanındaki beacon’ı taramayı başlat.',
             style: const TextStyle(
               color: Color(0xFFD8E8E6),
@@ -82,7 +83,7 @@ class ScanStatusCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(AppTheme.spaceSm),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(red: 1, green: 1, blue: 1, alpha: 0.1),
+                color: AppColors.surface.withValues(red: 1, green: 1, blue: 1, alpha: 0.1),
                 borderRadius: BorderRadius.circular(AppTheme.radiusSm),
               ),
               child: Text(
@@ -105,13 +106,12 @@ class ScanStatusCard extends StatelessWidget {
               child: Text(
                 isScanning ? 'Taramayı durdur' : 'Beacon tara',
                 style: const TextStyle(
-                  color: Color(0xFF173A50),
                   fontWeight: FontWeight.w800,
-                ),
+                ).copyWith(color: AppColors.deepTeal),
               ),
               icon: Icon(
                 isScanning ? Icons.stop_circle_outlined : Icons.radar,
-                color: const Color(0xFF173A50),
+                color: AppColors.deepTeal,
               ),
             ),
           ),

@@ -32,13 +32,13 @@ class ArtworkVerificationScreen extends StatelessWidget {
           children: [
             Text(
               'Bu eser mi?',
-              style: AppTheme.styleHeadline,
+              style: AppTheme.styleDisplay,
             ),
             const SizedBox(height: AppTheme.spaceSm),
             Text(
               'Aşağıdaki eseri doğruladıktan sonra bilgi ayrıntı seviyesini '
               'seçebileceksiniz.',
-              style: AppTheme.styleBodySmall.copyWith(
+              style: AppTheme.styleSupporting.copyWith(
                 color: AppColors.mutedText,
               ),
             ),
@@ -54,7 +54,7 @@ class ArtworkVerificationScreen extends StatelessWidget {
                   const SizedBox(height: AppTheme.spaceLg),
                   Text(
                     artwork.title,
-                    style: AppTheme.styleHeadline.copyWith(
+                    style: AppTheme.styleDisplay.copyWith(
                       fontSize: 26,
                     ),
                     textAlign: TextAlign.center,
@@ -64,8 +64,8 @@ class ArtworkVerificationScreen extends StatelessWidget {
                       artwork.artist != 'Müze içeriği eklenecek')
                     Text(
                       artwork.artist,
-                      style: AppTheme.styleBodySmall.copyWith(
-                        color: AppColors.secondaryText,
+                      style: AppTheme.styleSupporting.copyWith(
+                        color: AppColors.mutedText,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -106,7 +106,7 @@ class ArtworkVerificationScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(AppTheme.spaceMd),
               decoration: BoxDecoration(
-                color: AppColors.lightTealCard,
+                color: AppColors.softTeal,
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               ),
               child: const Text(

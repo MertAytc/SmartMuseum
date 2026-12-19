@@ -42,15 +42,15 @@ class StatusBadge extends StatelessWidget {
   Color _colorForStatus(BadgeStatus status) {
     switch (status) {
       case BadgeStatus.success:
-        return AppColors.success;
+        return AppColors.primaryTeal;
       case BadgeStatus.info:
-        return AppColors.infoBlue;
+        return AppColors.deepTeal;
       case BadgeStatus.warning:
-        return AppColors.warning;
+        return AppColors.goldAccent;
       case BadgeStatus.neutral:
-        return AppColors.neutral;
+        return AppColors.mutedText;
       case BadgeStatus.teal:
-        return AppColors.teal;
+        return AppColors.primaryTeal;
     }
   }
 }

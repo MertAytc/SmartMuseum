@@ -28,9 +28,9 @@ class ArtworkPlaceholder extends StatelessWidget {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: AppColors.lightTealCard,
+            color: AppColors.softTeal,
             borderRadius: BorderRadius.circular(AppTheme.radiusLg),
-            border: Border.all(color: AppColors.hairline),
+            border: Border.all(color: AppColors.border),
           ),
           alignment: Alignment.center,
           child: Text(emoji, style: const TextStyle(fontSize: 56)),

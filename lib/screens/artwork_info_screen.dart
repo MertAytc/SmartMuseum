@@ -57,7 +57,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                   const SizedBox(height: AppTheme.spaceMd),
                   Text(
                     widget.artwork.title,
-                    style: AppTheme.styleHeadline.copyWith(fontSize: 24),
+                    style: AppTheme.styleDisplay.copyWith(fontSize: 24),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: AppTheme.spaceXs),
@@ -65,8 +65,8 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                       widget.artwork.artist != 'Müze içeriği eklenecek')
                     Text(
                       widget.artwork.artist,
-                      style: AppTheme.styleBodySmall.copyWith(
-                        color: AppColors.secondaryText,
+                      style: AppTheme.styleSupporting.copyWith(
+                        color: AppColors.mutedText,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -94,7 +94,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
               children: [
                 Text(
                   'Açıklama (${widget.level})',
-                  style: AppTheme.styleTitle,
+                  style: AppTheme.styleScreenTitle,
                 ),
                 const Spacer(),
                 if (!widget.artwork.verifiedSource)
@@ -127,14 +127,14 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-                border: Border.all(color: AppColors.hairline),
+                border: Border.all(color: AppColors.border),
               ),
               child: Text(
                 _showLongDescription
                     ? widget.artwork.descriptionLong
                     : widget.artwork.descriptionForLevel(widget.level),
                 style: AppTheme.styleBody.copyWith(
-                  color: AppColors.ink,
+                  color: AppColors.inkNavy,
                 ),
               ),
             ),
@@ -150,7 +150,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                       ? 'Daha az göster'
                       : 'Daha fazla bilgi',
                   style: const TextStyle(
-                    color: AppColors.teal,
+                    color: AppColors.primaryTeal,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -170,7 +170,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(AppTheme.spaceMd),
               decoration: BoxDecoration(
-                color: AppColors.lightTealCard,
+                color: AppColors.softTeal,
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               ),
               child: const Text(
@@ -194,7 +194,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(AppTheme.spaceMd),
       decoration: BoxDecoration(
-        color: AppColors.lightTealCard,
+        color: AppColors.softTeal,
         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
       ),
       child: Column(
@@ -205,12 +205,12 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
               const Icon(
                 Icons.headphones,
                 size: 20,
-                color: AppColors.teal,
+                color: AppColors.primaryTeal,
               ),
               const SizedBox(width: AppTheme.spaceXs),
               Text(
                 'Sesli anlatım',
-                style: AppTheme.styleTitle.copyWith(fontSize: 17),
+                style: AppTheme.styleScreenTitle.copyWith(fontSize: 17),
               ),
               const Spacer(),
               if (_audioError)
@@ -258,7 +258,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                       icon: const Icon(Icons.refresh, size: 18),
                       label: const Text('Tekrar dene'),
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.teal,
+                        foregroundColor: AppColors.primaryTeal,
                         padding: EdgeInsets.zero,
                       ),
                     ),
@@ -275,11 +275,11 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                   icon: const Icon(
                     Icons.play_circle,
                     size: 20,
-                    color: AppColors.teal,
+                    color: AppColors.primaryTeal,
                   ),
                   label: const Text('Dinle'),
                   style: TextButton.styleFrom(
-                    foregroundColor: AppColors.teal,
+                    foregroundColor: AppColors.primaryTeal,
                     padding: EdgeInsets.zero,
                   ),
                 ),
@@ -291,7 +291,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                       icon: const Icon(
                         Icons.pause_circle,
                         size: 32,
-                        color: AppColors.teal,
+                        color: AppColors.primaryTeal,
                       ),
                       onPressed: () => setState(() => _isPlaying = false),
                     ),
@@ -300,7 +300,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                       'Oynatılıyor…',
                       style: TextStyle(
                         fontSize: 13,
-                        color: AppColors.teal,
+                        color: AppColors.primaryTeal,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -312,8 +312,8 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
           if (_isPlaying)
             LinearProgressIndicator(
               value: 0.45,
-              backgroundColor: AppColors.hairline,
-              color: AppColors.teal,
+              backgroundColor: AppColors.border,
+              color: AppColors.primaryTeal,
               minHeight: 4,
               borderRadius: BorderRadius.circular(2),
             ),
@@ -332,12 +332,12 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
             const Icon(
               Icons.question_answer,
               size: 20,
-              color: AppColors.teal,
+              color: AppColors.primaryTeal,
             ),
             const SizedBox(width: AppTheme.spaceXs),
             Text(
               'Eser hakkında soru sorun',
-              style: AppTheme.styleTitle.copyWith(fontSize: 17),
+              style: AppTheme.styleScreenTitle.copyWith(fontSize: 17),
             ),
           ],
         ),
@@ -345,7 +345,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
         Text(
           'Yanıtlar yalnızca müze tarafından doğrulanmış eser kaydına dayanır. '
           'Kaynakta bilgi yoksa söyleriz, uydurmuyoruz.',
-          style: AppTheme.styleBodySmall.copyWith(
+          style: AppTheme.styleSupporting.copyWith(
             color: AppColors.mutedText,
           ),
         ),
@@ -356,7 +356,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
             hintText: 'Sorunuzu yazın',
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-              borderSide: const BorderSide(color: AppColors.hairline),
+              borderSide: const BorderSide(color: AppColors.border),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
