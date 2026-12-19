@@ -22,10 +22,18 @@ class BeaconScanner {
   /// Beacon advertising kimliği -> Artwork.id eşleme haritası.
   final _beaconToArtwork = <String, String>{};
 
+  /// Her beacon için son kabul edilen RSSI (histerezis için).
+  final _lastAcceptedRssi = <String, int>{};
+
   final _controller = StreamController<List<BeaconObservation>>.broadcast();
 
   /// Minimum kabul edilen RSSI (dBm). Bu değerden zayıf sinyaller filtrelenir.
   int minRssi = -100;
+
+  /// RSSI histerezis eşiği (dBm). Yeni ve eski RSSI arasındaki mutlak
+  /// fark bu değerden küçükse eski değer korunur; hızlı değişen sinyallerle
+  /// ekran titreşmesi engellenir.
+  int rssiHysteresisThreshold = 5;
 
   /// Tarama süresi (saniye).
   int scanTimeoutSeconds = 12;
@@ -95,8 +103,34 @@ class BeaconScanner {
           );
         }
 
-        // Mevcut gözlemleri güncelle: yeni gelenlerle eşleşmeyenleri kaldır,
-        // mevcut olanları koruyarak titreşimi azalt.
+        // Histerezisli güncelleme: hızlı değişen RSSI zıplamalarıyla ekran
+        // titreşmesini önlemek için eski değerler küçük değişikliklerde korunur.
+        for (final entry in found.entries) {
+          final id = entry.key;
+          final observation = entry.value;
+          final previousRssi = _lastAcceptedRssi[id];
+
+          if (previousRssi != null &&
+              (observation.rssi - previousRssi).abs() <
+                  rssiHysteresisThreshold) {
+            // Değişiklik eşiğin altında: önceki RSSI ve yakınlığı koru.
+            found[id] = BeaconObservation(
+              id: observation.id,
+              name: observation.name,
+              rssi: previousRssi,
+              proximity: proximityForRssi(previousRssi),
+              artworkId: observation.artworkId,
+            );
+          } else {
+            _lastAcceptedRssi[id] = observation.rssi;
+          }
+        }
+
+        // Yeni tarama sonucunda görünmeyen beacon'ları temizle.
+        final currentIds = found.keys.toSet();
+        _observations.removeWhere((key, _) => !currentIds.contains(key));
+        _lastAcceptedRssi.removeWhere((key, _) => !currentIds.contains(key));
+
         _observations
           ..clear()
           ..addAll(found);
