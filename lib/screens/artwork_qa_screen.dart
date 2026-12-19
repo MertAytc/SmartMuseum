@@ -22,6 +22,9 @@ class ArtworkQAScreen extends StatefulWidget {
 class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
   final _controller = TextEditingController();
   bool _isSending = false;
+  bool _isListening = false;
+  String? _voiceTranscript;
+  String? _voiceError;
 
   @override
   void dispose() {
@@ -76,12 +79,13 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                     maxLines: 4,
                   ),
                   const SizedBox(height: AppTheme.spaceMd),
+                  _buildVoiceInputSection(),
+                  const SizedBox(height: AppTheme.spaceMd),
                   SizedBox(
                     width: double.infinity,
                     child: AppButton(
                       variant: ButtonVariant.primary,
                       onPressed: _isSending ? null : _sendQuestion,
-                      child: const Text('Gönder'),
                       icon: _isSending
                           ? const SizedBox(
                               width: 18,
@@ -92,6 +96,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                               ),
                             )
                           : const Icon(Icons.send),
+                      child: const Text('Gönder'),
                     ),
                   ),
                   const SizedBox(height: AppTheme.spaceLg),
@@ -174,6 +179,220 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
         ],
       ),
     );
+  }
+
+  Widget _buildVoiceInputSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.mic,
+              size: 20,
+              color: AppColors.teal,
+            ),
+            const SizedBox(width: AppTheme.spaceXs),
+            Text(
+              'Sesli soru (isteğe bağlı)',
+              style: AppTheme.styleTitle.copyWith(fontSize: 16),
+            ),
+            const Spacer(),
+            if (!_isListening)
+              TextButton.icon(
+                onPressed: _startListening,
+                icon: const Icon(Icons.mic, size: 20, color: AppColors.teal),
+                label: const Text('Konuşmaya başla'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.teal,
+                  padding: EdgeInsets.zero,
+                ),
+              ),
+            if (_isListening)
+              TextButton.icon(
+                onPressed: _stopListening,
+                icon: const Icon(Icons.mic_off, size: 20, color: AppColors.neutral),
+                label: const Text('Durdur'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.neutral,
+                  padding: EdgeInsets.zero,
+                ),
+              ),
+          ],
+        ),
+        if (_isListening) ...[
+          const SizedBox(height: AppTheme.spaceXs),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppTheme.spaceMd),
+            decoration: BoxDecoration(
+              color: AppColors.lightTealCard,
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              border: Border.all(color: AppColors.hairline),
+            ),
+            child: const Row(
+              children: [
+                SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                SizedBox(width: AppTheme.spaceSm),
+                Text(
+                  'Konuşuyorunuzu dinliyorum…',
+                  style: TextStyle(fontSize: 13, color: AppColors.secondaryText),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (_voiceError != null) ...[
+          const SizedBox(height: AppTheme.spaceXs),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppTheme.spaceMd),
+            decoration: BoxDecoration(
+              color: AppColors.warmCreamNote,
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.error_outline,
+                  size: 18,
+                  color: Color(0xFF774A1C),
+                ),
+                const SizedBox(width: AppTheme.spaceXs),
+                Expanded(
+                  child: Text(
+                    _voiceError!,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF774A1C),
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (_voiceTranscript != null && _voiceTranscript!.isNotEmpty) ...[
+          const SizedBox(height: AppTheme.spaceXs),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppTheme.spaceMd),
+            decoration: BoxDecoration(
+              color: AppColors.lightTealCard,
+              borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.transcribe,
+                      size: 16,
+                      color: AppColors.teal,
+                    ),
+                    const SizedBox(width: AppTheme.spaceXs),
+                    Text(
+                      'Tanınan konuşma',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.ink,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppTheme.spaceXs),
+                Text(
+                  _voiceTranscript!,
+                  style: const TextStyle(fontSize: 14, height: 1.5),
+                ),
+                const SizedBox(height: AppTheme.spaceMd),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _acceptTranscript,
+                        icon: const Icon(Icons.check, size: 18),
+                        label: const Text('Onayla ve gönder'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.teal,
+                          side: const BorderSide(color: AppColors.hairline),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppTheme.spaceSm),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: _rejectTranscript,
+                        icon: const Icon(Icons.refresh, size: 18),
+                        label: const Text('Tekrar dinle'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.secondaryText,
+                          side: const BorderSide(color: AppColors.hairline),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _startListening() async {
+    setState(() {
+      _isListening = true;
+      _voiceError = null;
+      _voiceTranscript = null;
+    });
+    try {
+      // Gerçek uygulamada burada speech_to_text paketiyle mikrofon dinlenir.
+      // Prototipte kullanıcı mikrofon düğmesine bastığında bu durum gösterilir;
+      // gerçek ASR entegrasyonu sonraki aşamadır.
+      await Future<void>.delayed(const Duration(seconds: 3));
+      if (!mounted) return;
+      setState(() {
+        _isListening = false;
+        _voiceTranscript = 'Bu eser hakkında daha fazla bilgi alabilir miyim?';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isListening = false;
+        _voiceError = 'Ses tanınamadı. Lütfen metinle yazabilirsiniz.';
+      });
+    }
+  }
+
+  Future<void> _stopListening() async {
+    setState(() {
+      _isListening = false;
+    });
+  }
+
+  void _acceptTranscript() {
+    if (_voiceTranscript == null) return;
+    _controller.text = _voiceTranscript!;
+    setState(() {
+      _voiceTranscript = null;
+    });
+  }
+
+  void _rejectTranscript() {
+    setState(() {
+      _voiceTranscript = null;
+    });
   }
 
   Future<void> _sendQuestion() async {
