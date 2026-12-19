@@ -190,9 +190,12 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
 
         if (_nearby.isNotEmpty) ...[
           const SizedBox(height: AppTheme.spaceLg),
-          Text('Tarama sonuçları', style: AppTheme.styleTitle),
+          Text('Yakındaki cihazlar', style: AppTheme.styleTitle),
           const SizedBox(height: AppTheme.spaceSm),
           ..._nearby.map((beacon) => _buildBeaconRow(theme, beacon)),
+        ] else if (_scanning == false && _nearby.isEmpty && _scanMessage == null) ...[
+          const SizedBox(height: AppTheme.spaceLg),
+          _buildEmptyState(),
         ],
 
         const SizedBox(height: AppTheme.spaceXl),
@@ -406,39 +409,103 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
       ),
     );
     final hasMatch = beacon.artworkId != null && matched.id.isNotEmpty;
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: AppTheme.spaceSm),
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppTheme.spaceMd,
-          vertical: AppTheme.spaceXs,
-        ),
-        leading: CircleAvatar(
-          backgroundColor: AppColors.lightTealCard,
-          child: Icon(
-            hasMatch ? matchIconFor(matched) : Icons.bluetooth,
-            color: AppColors.teal,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spaceMd,
+        vertical: AppTheme.spaceXs,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        border: Border.all(color: AppColors.hairline),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: AppColors.lightTealCard,
+            child: Icon(
+              hasMatch ? matchIconFor(matched) : Icons.bluetooth,
+              color: AppColors.teal,
+              size: 20,
+            ),
           ),
-        ),
-        title: Text(
-          beacon.name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text(
-          '${beacon.id}  ·  ${beacon.rssi} dBm  ·  ${beacon.proximityLabel}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.mutedText,
+          const SizedBox(width: AppTheme.spaceMd),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  beacon.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${beacon.id}  ·  ${beacon.proximityLabel}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.mutedText,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        trailing: hasMatch
-            ? const Icon(Icons.check_circle, color: AppColors.teal)
-            : const Icon(Icons.chevron_right, color: AppColors.mutedText),
-        onTap: hasMatch ? () => _showArtwork(matched) : null,
+          if (hasMatch)
+            const Icon(
+              Icons.check_circle,
+              color: AppColors.teal,
+              size: 20,
+            )
+          else
+            const Icon(
+              Icons.chevron_right,
+              color: AppColors.mutedText,
+              size: 18,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Container(
+      padding: const EdgeInsets.all(AppTheme.spaceLg),
+      decoration: BoxDecoration(
+        color: AppColors.lightTealCard,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.bluetooth,
+            size: 48,
+            color: AppColors.neutral,
+          ),
+          const SizedBox(height: AppTheme.spaceMd),
+          Text(
+            'Henüz hiç beacon algılanmadı.',
+            style: AppTheme.styleTitle.copyWith(fontSize: 17),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: AppTheme.spaceSm),
+          Text(
+            'Beacon taramayı başlatarak yakınındaki eserleri keşfedebilirsiniz. '
+            'Eğer beacon bulunamazsa, listeden eser seçebilir veya QR ile seçim yapabilirsiniz.',
+            style: AppTheme.styleBodySmall.copyWith(
+              color: AppColors.mutedText,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }

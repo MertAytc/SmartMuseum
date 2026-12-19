@@ -27,11 +27,11 @@ class ArtworkInfoScreen extends StatefulWidget {
 
 class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
   bool _isPlaying = false;
+  bool _audioError = false;
+  bool _showLongDescription = false;
 
   @override
   Widget build(BuildContext context) {
-    final description = widget.artwork.descriptionForLevel(widget.level);
-
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
@@ -130,9 +130,29 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                 border: Border.all(color: AppColors.hairline),
               ),
               child: Text(
-                description.isNotEmpty ? description : 'Açıklama mevcut değil.',
+                _showLongDescription
+                    ? widget.artwork.descriptionLong
+                    : widget.artwork.descriptionForLevel(widget.level),
                 style: AppTheme.styleBody.copyWith(
                   color: AppColors.ink,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTheme.spaceSm),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () {
+                  setState(() => _showLongDescription = !_showLongDescription);
+                },
+                child: Text(
+                  _showLongDescription
+                      ? 'Daha az göster'
+                      : 'Daha fazla bilgi',
+                  style: const TextStyle(
+                    color: AppColors.teal,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ),
@@ -140,10 +160,6 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
 
             // Sesli anlatım kontrolleri (isteğe bağlı, otomatik başlamaz)
             _buildAudioControls(),
-            const SizedBox(height: AppTheme.spaceXl),
-
-            // Daha fazla bilgi
-            _buildMoreInfo(),
             const SizedBox(height: AppTheme.spaceXl),
 
             // Soru-cevap bölümü (görsel olarak ayrı)
@@ -197,9 +213,63 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                 style: AppTheme.styleTitle.copyWith(fontSize: 17),
               ),
               const Spacer(),
-              if (!_isPlaying)
+              if (_audioError)
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.warmCreamNote,
+                        borderRadius: BorderRadius.circular(AppTheme.radiusSm),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            size: 16,
+                            color: Color(0xFF774A1C),
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Ses oynatılamıyor',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF774A1C),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _audioError = false;
+                          _isPlaying = false;
+                        });
+                      },
+                      icon: const Icon(Icons.refresh, size: 18),
+                      label: const Text('Tekrar dene'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.teal,
+                        padding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ],
+                )
+              else if (!_isPlaying)
                 TextButton.icon(
                   onPressed: () {
+                    // Simülasyon: prototipte ses dosyası yok, 'Dinle' tıklanınca
+                    // oynatma durumu gösterilir; gerçek uygulamada burada
+                    // ses dosyası oynatılacaktır.
                     setState(() => _isPlaying = true);
                   },
                   icon: const Icon(
@@ -213,7 +283,7 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                     padding: EdgeInsets.zero,
                   ),
                 ),
-              if (_isPlaying)
+              if (!_audioError && _isPlaying)
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -248,24 +318,6 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
               borderRadius: BorderRadius.circular(2),
             ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildMoreInfo() {
-    return SizedBox(
-      width: double.infinity,
-      child: AppButton(
-        variant: ButtonVariant.outline,
-        onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Daha fazla bilgi yakında eklenecek.'),
-            ),
-          );
-        },
-        child: const Text('Daha fazla bilgi'),
-        icon: const Icon(Icons.info_outline),
       ),
     );
   }
