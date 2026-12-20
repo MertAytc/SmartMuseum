@@ -35,9 +35,9 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.warmBackground,
       appBar: AppBar(
-        title: const Text('Soru sorun'),
+        title: const Text('Ask about this artwork'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
@@ -66,7 +66,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                   TextField(
                     controller: _controller,
                     decoration: InputDecoration(
-                      hintText: 'Sorunuzu buraya yazın',
+                      hintText: 'Type your question',
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppTheme.radiusMd),
                         borderSide: const BorderSide(color: AppColors.border),
@@ -96,7 +96,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                               ),
                             )
                           : const Icon(Icons.send),
-                      child: const Text('Gönder'),
+                      child: const Text('Send'),
                     ),
                   ),
                   const SizedBox(height: AppTheme.spaceLg),
@@ -107,76 +107,6 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
             _buildTranscriptBar(),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildAnswerPlaceholder() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppTheme.spaceMd),
-      decoration: BoxDecoration(
-        color: AppColors.softTeal,
-        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.chat_bubble_outline,
-                size: 18,
-                color: AppColors.primaryTeal,
-              ),
-              const SizedBox(width: AppTheme.spaceXs),
-              Text(
-                'Yanıt',
-                style: AppTheme.styleScreenTitle.copyWith(fontSize: 16),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppTheme.spaceSm),
-          const Text(
-            'Henüz soru gönderilmedi. '
-            'Doğrulanmış içerik yoksa "Bu konuda doğrulanmış bilgim yok" cevabı alacaksınız.',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.mutedText,
-              height: 1.5,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTranscriptBar() {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppTheme.spaceMd,
-        vertical: AppTheme.spaceSm,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.border)),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.mic_none,
-            size: 20,
-            color: AppColors.mutedText,
-          ),
-          const SizedBox(width: AppTheme.spaceXs),
-          Text(
-            'Sesli soru kullanılabilir olduğunda burada görünür.',
-            style: AppTheme.styleSupporting.copyWith(
-              color: AppColors.mutedText,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -194,15 +124,15 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
             ),
             const SizedBox(width: AppTheme.spaceXs),
             Text(
-              'Sesli soru (isteğe bağlı)',
-              style: AppTheme.styleScreenTitle.copyWith(fontSize: 16),
+              'Voice input (optional)',
+              style: AppTheme.styleSectionTitle.copyWith(fontSize: 16),
             ),
             const Spacer(),
             if (!_isListening)
               TextButton.icon(
                 onPressed: _startListening,
                 icon: const Icon(Icons.mic, size: 20, color: AppColors.primaryTeal),
-                label: const Text('Konuşmaya başla'),
+                label: const Text('Start speaking'),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.primaryTeal,
                   padding: EdgeInsets.zero,
@@ -211,10 +141,10 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
             if (_isListening)
               TextButton.icon(
                 onPressed: _stopListening,
-                icon: const Icon(Icons.mic_off, size: 20, color: AppColors.neutral),
-                label: const Text('Durdur'),
+                icon: const Icon(Icons.mic_off, size: 20, color: AppColors.mutedText),
+                label: const Text('Stop'),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.neutral,
+                  foregroundColor: AppColors.mutedText,
                   padding: EdgeInsets.zero,
                 ),
               ),
@@ -239,7 +169,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                 ),
                 SizedBox(width: AppTheme.spaceSm),
                 Text(
-                  'Konuşuyorunuzu dinliyorum…',
+                  'Listening…',
                   style: TextStyle(fontSize: 13, color: AppColors.mutedText),
                 ),
               ],
@@ -298,7 +228,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                     ),
                     const SizedBox(width: AppTheme.spaceXs),
                     Text(
-                      'Tanınan konuşma',
+                      'Recognized speech',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -319,7 +249,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _acceptTranscript,
                         icon: const Icon(Icons.check, size: 18),
-                        label: const Text('Onayla ve gönder'),
+                        label: const Text('Accept & send'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.primaryTeal,
                           side: const BorderSide(color: AppColors.border),
@@ -332,7 +262,7 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _rejectTranscript,
                         icon: const Icon(Icons.refresh, size: 18),
-                        label: const Text('Tekrar dinle'),
+                        label: const Text('Listen again'),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: AppColors.mutedText,
                           side: const BorderSide(color: AppColors.border),
@@ -350,6 +280,77 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
     );
   }
 
+  Widget _buildAnswerPlaceholder() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppTheme.spaceMd),
+      decoration: BoxDecoration(
+        color: AppColors.softTeal,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.chat_bubble_outline,
+                size: 18,
+                color: AppColors.primaryTeal,
+              ),
+              const SizedBox(width: AppTheme.spaceXs),
+              Text(
+                'Answer',
+                style: AppTheme.styleSectionTitle.copyWith(fontSize: 16),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppTheme.spaceSm),
+          const Text(
+            'No question submitted yet. '
+            'If no verified content is available, you will see '
+            '"This museum record does not contain this information."',
+            style: TextStyle(
+              fontSize: 14,
+              color: AppColors.mutedText,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTranscriptBar() {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppTheme.spaceMd,
+        vertical: AppTheme.spaceSm,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.mic_none,
+            size: 20,
+            color: AppColors.mutedText,
+          ),
+          const SizedBox(width: AppTheme.spaceXs),
+          Text(
+            'Voice input available when microphone permission is granted.',
+            style: AppTheme.styleSupporting.copyWith(
+              color: AppColors.mutedText,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _startListening() async {
     setState(() {
       _isListening = true;
@@ -364,13 +365,13 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
       if (!mounted) return;
       setState(() {
         _isListening = false;
-        _voiceTranscript = 'Bu eser hakkında daha fazla bilgi alabilir miyim?';
+        _voiceTranscript = 'Can you tell me more about this artwork?';
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _isListening = false;
-        _voiceError = 'Ses tanınamadı. Lütfen metinle yazabilirsiniz.';
+        _voiceError = 'Speech not recognized. You can type your question instead.';
       });
     }
   }
@@ -409,15 +410,14 @@ class _ArtworkQAScreenState extends State<ArtworkQAScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppTheme.radiusMd),
           ),
-          title: const Text('Yanıt'),
+          title: const Text('Answer'),
           content: const Text(
-            'Bu konuda doğrulanmış bilgim yok. '
-            'Yanıtlar yalnızca müze tarafından doğrulanmış eser kaydına dayanır.',
+            'The museum record does not contain this information.',
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Tamam'),
+              child: const Text('OK'),
             ),
           ],
         ),

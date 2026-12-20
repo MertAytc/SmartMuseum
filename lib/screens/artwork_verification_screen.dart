@@ -18,9 +18,9 @@ class ArtworkVerificationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.warmBackground,
       appBar: AppBar(
-        title: const Text('Eser doğrulama'),
+        title: const Text('Artwork Verification'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
@@ -31,13 +31,12 @@ class ArtworkVerificationScreen extends StatelessWidget {
           padding: const EdgeInsets.all(AppTheme.spaceLg),
           children: [
             Text(
-              'Bu eser mi?',
+              'Is this the artwork?',
               style: AppTheme.styleDisplay,
             ),
             const SizedBox(height: AppTheme.spaceSm),
             Text(
-              'Aşağıdaki eseri doğruladıktan sonra bilgi ayrıntı seviyesini '
-              'seçebileceksiniz.',
+              'Confirm this artwork before selecting the information depth.',
               style: AppTheme.styleSupporting.copyWith(
                 color: AppColors.mutedText,
               ),
@@ -47,23 +46,28 @@ class ArtworkVerificationScreen extends StatelessWidget {
               child: Column(
                 children: [
                   ArtworkPlaceholder(
-                    size: 130,
+                    size: 140,
                     emoji: artwork.icon,
-                    label: 'Örnek görsel',
+                    label: 'Artwork image',
                   ),
                   const SizedBox(height: AppTheme.spaceLg),
                   Text(
                     artwork.title,
-                    style: AppTheme.styleDisplay.copyWith(
-                      fontSize: 26,
-                    ),
+                    style: AppTheme.styleArtworkTitle,
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: AppTheme.spaceSm),
+                  const SizedBox(height: AppTheme.spaceXs),
                   if (artwork.artist.isNotEmpty &&
-                      artwork.artist != 'Müze içeriği eklenecek')
+                      artwork.artist != 'Museum content pending')
                     Text(
                       artwork.artist,
+                      style: AppTheme.styleArtworkArtist,
+                      textAlign: TextAlign.center,
+                    ),
+                  if (artwork.period.isNotEmpty &&
+                      artwork.period != 'Collection record pending')
+                    Text(
+                      artwork.period,
                       style: AppTheme.styleSupporting.copyWith(
                         color: AppColors.mutedText,
                       ),
@@ -81,8 +85,8 @@ class ArtworkVerificationScreen extends StatelessWidget {
                     onPressed: () {
                       Navigator.of(context).pop();
                     },
-                    child: const Text('Başka eser seç'),
                     icon: const Icon(Icons.arrow_back),
+                    child: const Text('Choose another'),
                   ),
                 ),
                 const SizedBox(width: AppTheme.spaceSm),
@@ -95,8 +99,8 @@ class ArtworkVerificationScreen extends StatelessWidget {
                         arguments: artwork,
                       );
                     },
-                    child: const Text('Evet, devam et'),
                     icon: const Icon(Icons.check_circle),
+                    child: const Text('Yes, continue'),
                   ),
                 ),
               ],
@@ -110,8 +114,7 @@ class ArtworkVerificationScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               ),
               child: const Text(
-                'Bu sürüm başlangıç prototipidir. Gerçek eser içeriği müze tarafından '
-                'doğrulanmadan önce örnek olarak gösterilmektedir.',
+                'This is an initial prototype. Artwork content will be verified by the museum before release.',
                 style: TextStyle(
                   color: Color(0xFF315A56),
                   fontSize: 13,

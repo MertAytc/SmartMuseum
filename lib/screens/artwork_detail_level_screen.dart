@@ -23,17 +23,29 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
   String? _selectedLevel;
 
   final List<Map<String, String>> _levels = const [
-    {'value': 'Kısa', 'desc': 'Önemli noktalar, kısa ve anlaşılır'},
-    {'value': 'Orta', 'desc': 'Daha fazla ayrıntı, ortam ve tarih bilgisi'},
-    {'value': 'Uzun', 'desc': 'Kapsamlı açıklama, eserle ilgili derin bilgi'},
+    {
+      'value': 'Short',
+      'label': 'Short',
+      'desc': 'A quick summary',
+    },
+    {
+      'value': 'Medium',
+      'label': 'Medium',
+      'desc': 'The main story',
+    },
+    {
+      'value': 'Long',
+      'label': 'Long',
+      'desc': 'A closer look',
+    },
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.surface,
+      backgroundColor: AppColors.warmBackground,
       appBar: AppBar(
-        title: const Text('Bilgi uzunluğunu seçin'),
+        title: const Text('Information depth'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
@@ -44,13 +56,12 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
           padding: const EdgeInsets.all(AppTheme.spaceLg),
           children: [
             Text(
-              'Ne kadar bilgi istersiniz?',
+              'How much detail?',
               style: AppTheme.styleDisplay,
             ),
             const SizedBox(height: AppTheme.spaceSm),
             Text(
-              'Eser hakkında kısa, orta veya uzun bir açıklama seçebilirsiniz. '
-              'Tercihiniz sadece bu esere özel bir ayar olarak kaydedilmez.',
+              'Choose how much information you would like to see.',
               style: AppTheme.styleSupporting.copyWith(
                 color: AppColors.mutedText,
               ),
@@ -63,9 +74,12 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                 child: SizedBox(
                   width: double.infinity,
                   child: OutlinedButton.icon(
-                    onPressed: () => setState(() => _selectedLevel = level['value']),
+                    onPressed: () =>
+                        setState(() => _selectedLevel = level['value']),
                     icon: Icon(
-                      isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
+                      isSelected
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
                       color: isSelected ? AppColors.primaryTeal : AppColors.mutedText,
                     ),
                     label: Row(
@@ -77,12 +91,14 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                level['value']!,
+                                level['label']!,
                                 style: TextStyle(
                                   fontWeight: isSelected
                                       ? FontWeight.w800
                                       : FontWeight.w700,
-                                  color: isSelected ? AppColors.primaryTeal : AppColors.inkNavy,
+                                  color: isSelected
+                                      ? AppColors.primaryTeal
+                                      : AppColors.inkNavy,
                                   fontSize: 17,
                                 ),
                               ),
@@ -138,7 +154,7 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                           },
                         );
                       },
-                child: const Text('Bilgiyi göster'),
+                child: const Text('Show story'),
                 icon: const Icon(Icons.visibility),
               ),
             ),
@@ -151,8 +167,7 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                 borderRadius: BorderRadius.circular(AppTheme.radiusMd),
               ),
               child: const Text(
-                'Bu sürüm başlangıç prototipidir. Gerçek eser içeriği müze tarafından '
-                'doğrulanmadan önce örnek olarak gösterilmektedir.',
+                'This is an initial prototype. Artwork content will be verified by the museum before release.',
                 style: TextStyle(
                   color: Color(0xFF315A56),
                   fontSize: 13,
