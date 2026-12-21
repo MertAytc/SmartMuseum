@@ -88,6 +88,7 @@ class BeaconArtworkMapping {
   final String? room;
 }
 
+/// Beacon kimliği ile fiziksel yakınlık sınıfı.
 enum BeaconProximity {
   /// Cihaz beacon'ın hemen yanında (yaklaşık -55 dBm ve üzeri).
   immediate,
@@ -99,6 +100,7 @@ enum BeaconProximity {
   unknown,
 }
 
+/// Beacon tarama sırasında yapılan gözlem.
 class BeaconObservation {
   const BeaconObservation({
     required this.id,
@@ -109,25 +111,13 @@ class BeaconObservation {
     this.lastSeen,
   });
 
-  /// Cihazın BLE kimliği (tarama sırasında eşsizdir, geçicidir).
   final String id;
-
-  /// İnsan tarafından okunabilir cihaz adı.
   final String name;
-
-  /// Sinyal gücü (dBm).
   final int rssi;
-
-  /// RSSI'den türetilmiş fiziksel yakınlık tahmini.
   final BeaconProximity proximity;
-
-  /// Eğer bu beacon bir esere eşleştirilmişse ilgili Artwork.id.
   final String? artworkId;
-
-  /// Son gözleme zamanı.
   final DateTime? lastSeen;
 
-  /// İnsan için okunabilir yakınlık etiketi.
   String get proximityLabel {
     switch (proximity) {
       case BeaconProximity.immediate:

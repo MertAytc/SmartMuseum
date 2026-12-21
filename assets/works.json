@@ -1,0 +1,95 @@
+[
+  {
+    "id": "artwork_01",
+    "artist": "Vincent van Gogh",
+    "originalTitle": "Shoes",
+    "qrPayload": "QR-001",
+    "imageAsset": "assets/0.jpg",
+    "tr": {
+      "title": "Ayakkabılar",
+      "summary": "Yıpranmış bir çift ayakkabı açık renkli bir zeminde duruyor.",
+      "details": "Uçları farklı yönlere bakıyor. Derinin kat yerlerini izleyerek iki ayakkabının nasıl farklı biçimler aldığını görebilirsiniz.",
+      "categories": [
+        "Van Gogh gündelik nesneleri de resimlerinin merkezine aldı.",
+        "Gevşek bağcıklar ve aşınmış burunlar uzun yürüyüşleri düşündürüyor. Sahibinin kim olduğunu bilmiyoruz.",
+        "Gündelik eşyalar, sanatçının 19. yüzyıldaki natürmort çalışmaları arasında yer alır.",
+        "Koyu konturlar ayakkabıları çapraz zemin çizgilerinden ayırıyor.",
+        "Sağdaki ayakkabının bağcığı zemine doğru kıvrılıyor."
+      ]
+    },
+    "en": {
+      "title": "Shoes",
+      "summary": "A worn pair of shoes rests on a pale floor.",
+      "details": "The toes point in different directions. Trace the folds to see how each shoe has taken on its own shape.",
+      "categories": [
+        "Van Gogh often placed ordinary objects at the centre of his paintings.",
+        "The loose laces and worn toes suggest long walks. The owner is unknown here.",
+        "Everyday objects appear throughout his nineteenth-century still lifes.",
+        "Dark outlines separate the shoes from diagonal marks on the ground.",
+        "Follow the loose lace curling down towards the floor."
+      ]
+    }
+  },
+  {
+    "id": "artwork_02",
+    "artist": "Vincent van Gogh",
+    "originalTitle": "L’Arlésienne",
+    "qrPayload": "QR-002",
+    "imageAsset": "assets/1.jpg",
+    "tr": {
+      "title": "Arleslı Kadın",
+      "summary": "Bir kadın elini yanağına dayamış, önünde açık bir kitap duruyor.",
+      "details": "Gözleri kitaptan uzağa çevrilmiş. Sarı duvar ve koyu elbise arasındaki karşıtlık bakışı yüzüne çekiyor.",
+      "categories": [
+        "Van Gogh kontrast renklerle portrelerine duygu kattı.",
+        "Kitabı bırakmış gibi görünen kadının ne düşündüğünü bakışından tahmin edebiliriz.",
+        "Sanatçının Arles dönemindeki portreleri çevresindeki insanlardan izler taşır.",
+        "Sarı zeminde kısa, yön değiştiren fırça izlerine bakın.",
+        "Açık kitabın yanında kapalı kırmızı bir kitap daha var."
+      ]
+    },
+    "en": {
+      "title": "L’Arlésienne",
+      "summary": "A woman rests her cheek on her hand beside an open book.",
+      "details": "She looks away from the pages. The contrast between the yellow wall and her dark dress draws attention to her face.",
+      "categories": [
+        "Van Gogh used contrasting colours to give his portraits emotional force.",
+        "Her gaze invites us to imagine what interrupted her reading.",
+        "Portraits from the artist’s time in Arles reflect the people around him.",
+        "Look for the short strokes changing direction on the yellow wall.",
+        "A second book with a red cover lies closed nearby."
+      ]
+    }
+  },
+  {
+    "id": "artwork_03",
+    "artist": "Paul Gauguin",
+    "originalTitle": "Three Women",
+    "qrPayload": "QR-003",
+    "imageAsset": "assets/2.jpg",
+    "tr": {
+      "title": "Üç Kadın",
+      "summary": "Üç figür, yaprakların gölgesinde bir araya geliyor.",
+      "details": "Soldaki figür ile sağdaki iki figür arasındaki açıklıktan suya yansıyan renkler görülüyor.",
+      "categories": [
+        "Gauguin geniş renk alanlarına ve belirgin hatlara ağırlık verdi.",
+        "Figürlerin bakışlarını takip edin. Üçü de aynı noktaya mı bakıyor?",
+        "Bu resim, 19. yüzyılın sonunda sanatçının Pasifik’e bakışını yansıtır.",
+        "Turuncu kumaşla yeşil yaprakların karşıtlığına dikkat edin.",
+        "Sağdaki ağacın gövdesi sahneyi dikey olarak bölüyor."
+      ]
+    },
+    "en": {
+      "title": "Three Women",
+      "summary": "Three figures gather beneath leafy branches.",
+      "details": "Between the figure on the left and the pair on the right, patches of colour shimmer on the water.",
+      "categories": [
+        "Gauguin favoured broad areas of colour and distinct contours.",
+        "Follow their gazes. Are all three looking at the same spot?",
+        "This painting reflects a late nineteenth-century European artist’s perspective on the Pacific.",
+        "Notice the contrast between orange fabric and green leaves.",
+        "A tree trunk divides the right side vertically."
+      ]
+    }
+  }
+]

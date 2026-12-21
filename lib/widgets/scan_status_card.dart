@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -103,15 +103,15 @@ class ScanStatusCard extends StatelessWidget {
               onPressed: onPressed,
               variant: ButtonVariant.secondary,
               fullWidth: true,
+              icon: Icon(
+                isScanning ? Icons.stop_circle_outlined : Icons.radar,
+                color: AppColors.deepTeal,
+              ),
               child: Text(
                 isScanning ? 'Taramayı durdur' : 'Beacon tara',
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
                 ).copyWith(color: AppColors.deepTeal),
-              ),
-              icon: Icon(
-                isScanning ? Icons.stop_circle_outlined : Icons.radar,
-                color: AppColors.deepTeal,
               ),
             ),
           ),

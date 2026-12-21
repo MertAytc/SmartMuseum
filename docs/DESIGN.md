@@ -1,6 +1,8 @@
+> Arşiv • Önceki prototip notları. Güncel sürüm için [kurulum rehberine](SETUP.md) bakın.
+
 # SmartMuseum — Tasarım Sistemi ve Kullanıcı Deneyimi
 
-**Proje:** `C:\Users\merta\OneDrive\Masaüstü\Flutter\SmartMuseum`  
+**Proje:** `SmartMuseum`  
 **Uygulama adı:** SmartMuseum (her yerde aynı)  
 **Tarih:** 19 Aralık 2026
 

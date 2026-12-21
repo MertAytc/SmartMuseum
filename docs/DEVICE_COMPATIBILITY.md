@@ -1,6 +1,8 @@
+> Arşiv • Önceki prototip notları. Güncel sürüm için [kurulum rehberine](SETUP.md) bakın.
+
 # SmartMuseum — Cihaz Uygunluluk Değerlendirmesi (Estimote FG1.1)
 
-**Proje:** `C:\Users\merta\OneDrive\Masaüstü\Flutter\SmartMuseum`  
+**Proje:** `SmartMuseum`  
 **Hedef cihaz:** 3 adet Estimote FG1.1 (BLE / UWB destekli)  
 **Tarih:** 19 Aralık 2026  
 **Durum:** Gerçek cihaz kimliği, yayın biçimi, firmware sürümü ve Estimote Cloud hesabı **doğrulanmamıştır**. Bu rapor tahmini/dokümantasyon düzeyindedir.

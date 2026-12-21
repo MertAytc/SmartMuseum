@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// SmartMuseum tasarım sisteminin renk paleti (DESIGN.md + Interaction Design Draft).
 ///

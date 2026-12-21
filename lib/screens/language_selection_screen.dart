@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -114,7 +114,7 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                   ),
                 ),
               );
-            }).toList(),
+            }),
             const SizedBox(height: AppTheme.spaceXxl),
             SizedBox(
               width: double.infinity,
@@ -124,8 +124,8 @@ class _LanguageSelectionScreenState extends State<LanguageSelectionScreen> {
                   widget.onLanguageChanged(_selectedLanguage);
                   Navigator.of(context).pop();
                 },
-                child: const Text('Done'),
                 icon: const Icon(Icons.done),
+                child: const Text('Done'),
               ),
             ),
           ],

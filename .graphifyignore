@@ -1,0 +1,11 @@
+build/
+.dart_tool/
+**/.gradle/
+**/build/
+**/__pycache__/
+**/.venv/
+assets/
+**/*.db
+**/*.sqlite
+**/Pods/
+**/.symlinks/

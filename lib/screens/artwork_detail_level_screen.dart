@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/artwork.dart';
 import '../theme/app_colors.dart';
@@ -137,7 +137,7 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                   ),
                 ),
               );
-            }).toList(),
+            }),
             const SizedBox(height: AppTheme.spaceXl),
             SizedBox(
               width: double.infinity,
@@ -154,8 +154,8 @@ class _ArtworkDetailLevelScreenState extends State<ArtworkDetailLevelScreen> {
                           },
                         );
                       },
-                child: const Text('Show story'),
                 icon: const Icon(Icons.visibility),
+                child: const Text('Show story'),
               ),
             ),
             const SizedBox(height: AppTheme.spaceMd),

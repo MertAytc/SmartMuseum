@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/artwork.dart';
 import '../theme/app_colors.dart';
@@ -394,8 +394,8 @@ class _ArtworkInfoScreenState extends State<ArtworkInfoScreen> {
                 ),
               );
             },
-            child: const Text('Send'),
             icon: const Icon(Icons.send),
+            child: const Text('Send'),
           ),
         ),
       ],

@@ -1,13 +1,14 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../data/demo_artworks.dart';
-import '../models/artwork.dart';
+import '../models/artwork.dart' hide BeaconObservation, proximityForRssi;
 import '../services/beacon_scanner.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
+import '../widgets/artwork_placeholder.dart';
 import '../widgets/scan_status_card.dart';
 import '../widgets/status_badge.dart';
 
@@ -29,6 +30,7 @@ class MuseumHomeScreen extends StatefulWidget {
 class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   final _scanner = BeaconScanner();
   StreamSubscription<List<BeaconObservation>>? _subscription;
+  StreamSubscription<String?>? _suggestionSubscription;
   List<BeaconObservation> _nearby = const [];
   bool _scanning = false;
   bool _showCollection = false;
@@ -37,6 +39,12 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   /// Interaction modu: Design A (yakınlık tabanlı otomatik öneri) veya
   /// Design B (kullanıcı başlatılan manuel seçim).
   InteractionMode _interactionMode = InteractionMode.proximity;
+
+  /// Şu anda önerilen artwork ID'si (suggestion akışından).
+  String? _suggestedArtworkId;
+
+  /// Şu anda önerilen beacon gözlemi.
+  BeaconObservation? _suggestedBeacon;
 
   @override
   void initState() {
@@ -54,11 +62,29 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         if (mounted) setState(() => _scanMessage = error.toString());
       },
     );
+
+    _suggestionSubscription = _scanner.suggestedArtwork.listen(
+      (artworkId) {
+        if (!mounted) return;
+        setState(() {
+          _suggestedArtworkId = artworkId;
+          if (artworkId != null) {
+            _suggestedBeacon = _nearby.firstWhere(
+              (b) => b.artworkId == artworkId,
+              orElse: () => _nearby.first,
+            );
+          } else {
+            _suggestedBeacon = null;
+          }
+        });
+      },
+    );
   }
 
   @override
   void dispose() {
     _subscription?.cancel();
+    _suggestionSubscription?.cancel();
     _scanner.dispose();
     super.dispose();
   }
@@ -116,7 +142,14 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   Future<void> _toggleScan() async {
     if (_scanning) {
       await _scanner.stop();
-      if (mounted) setState(() => _scanning = false);
+      if (mounted) {
+        setState(() {
+          _scanning = false;
+          _suggestedArtworkId = null;
+          _suggestedBeacon = null;
+          _scanner.setActiveArtworkLock(null);
+        });
+      }
       return;
     }
 
@@ -124,6 +157,8 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
       _scanning = true;
       _scanMessage = null;
       _nearby = const [];
+      _suggestedArtworkId = null;
+      _suggestedBeacon = null;
     });
     try {
       await _scanner.start();
@@ -137,6 +172,45 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
           _scanMessage = message.replaceFirst('BeaconScannerException: ', '');
         });
       }
+    }
+  }
+
+  /// Kullanıcı beacon önerisini kabul ettiğinde çağrılır.
+  void _acceptSuggestion() {
+    if (_suggestedArtworkId == null || _suggestedBeacon == null) return;
+
+    final artwork = demoArtworks.firstWhere(
+      (a) => a.id == _suggestedArtworkId,
+      orElse: () => demoArtworks.first,
+    );
+
+    // Aktif artwork kilidi koy (Midas Touch önleme).
+    _scanner.setActiveArtworkLock(_suggestedArtworkId);
+
+    if (mounted) {
+      setState(() {
+        _suggestedArtworkId = null;
+        _suggestedBeacon = null;
+      });
+    }
+
+    Navigator.of(context).pushNamed(
+      '/verification',
+      arguments: artwork,
+    );
+  }
+
+  /// Kullanıcı beacon önerisini reddettiğinde çağrılır.
+  void _dismissSuggestion() {
+    if (_suggestedBeacon == null) return;
+
+    _scanner.dismissBeacon(_suggestedBeacon!.id);
+
+    if (mounted) {
+      setState(() {
+        _suggestedArtworkId = null;
+        _suggestedBeacon = null;
+      });
     }
   }
 
@@ -223,12 +297,20 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
   /// Design A — Yakınlık tabanlı otomatik öneri.
   Widget _buildDiscoverProximity(ThemeData theme) {
     final strongest = _nearby.isEmpty ? null : _nearby.first;
-    final matched = strongest != null && strongest.artworkId != null
+
+    // Diğer beacon'lar (önerilen hariç)
+    final otherBeacons = _suggestedArtworkId == null
+        ? _nearby
+        : _nearby.where((b) => b.artworkId != _suggestedArtworkId).toList();
+
+    // Suggestion varsa onu göster, değilse strongest beacon'ı.
+    final suggestionArtwork = _suggestedArtworkId != null
         ? demoArtworks.firstWhere(
-            (a) => a.id == strongest.artworkId,
+            (a) => a.id == _suggestedArtworkId,
             orElse: () => demoArtworks.first,
           )
         : null;
+    final suggestionBeacon = _suggestedBeacon;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(AppTheme.spaceLg, AppTheme.spaceLg,
@@ -256,21 +338,36 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         ),
         const SizedBox(height: AppTheme.spaceLg),
 
-        // Yakındaki beacon önerisi
-        if (strongest != null)
-          _buildNearbyRecommendation(theme, strongest, matched: matched),
+        // Yakındaki beacon önerisi (suggestion varsa ön plan göster)
+        if (suggestionArtwork != null && suggestionBeacon != null)
+          _buildNearbyRecommendationPreview(
+            theme,
+            suggestionArtwork,
+            suggestionBeacon,
+            onAccept: _acceptSuggestion,
+            onDismiss: _dismissSuggestion,
+          )
+        else if (strongest != null)
+          _buildNearbyRecommendation(theme, strongest,
+              matched: demoArtworks.firstWhere(
+                (a) => a.id == strongest.artworkId,
+                orElse: () => demoArtworks.first,
+              )),
 
         if (_scanMessage != null) ...[
           const SizedBox(height: AppTheme.spaceMd),
           _buildInfoBanner(_scanMessage!),
         ],
 
-        if (_nearby.isNotEmpty) ...[
+        if (otherBeacons.isNotEmpty) ...[
           const SizedBox(height: AppTheme.spaceLg),
-          Text('Nearby devices', style: AppTheme.styleScreenTitle),
+          Text('Diğer yakındaki cihazlar', style: AppTheme.styleScreenTitle),
           const SizedBox(height: AppTheme.spaceSm),
-          ..._nearby.map((beacon) => _buildBeaconRow(theme, beacon)),
-        ] else if (_scanning == false && _nearby.isEmpty && _scanMessage == null) ...[
+          ...otherBeacons.map((beacon) => _buildBeaconRow(theme, beacon)),
+        ] else if (_scanning == false &&
+            _nearby.isEmpty &&
+            _scanMessage == null &&
+            _suggestedArtworkId == null) ...[
           const SizedBox(height: AppTheme.spaceLg),
           _buildEmptyState(),
         ],
@@ -296,6 +393,121 @@ class _MuseumHomeScreenState extends State<MuseumHomeScreen> {
         ...demoArtworks.take(2).map((artwork) => _artworkTile(artwork)),
         const SizedBox(height: AppTheme.spaceMd),
       ],
+    );
+  }
+
+  /// Yakındaki beacon önerisi preview kartı (suggestion durumunda gösterilir).
+  Widget _buildNearbyRecommendationPreview(
+    ThemeData theme,
+    Artwork artwork,
+    BeaconObservation beacon, {
+    required VoidCallback onAccept,
+    required VoidCallback onDismiss,
+  }) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppTheme.spaceLg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppColors.softTeal,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.sensors,
+                    color: AppColors.primaryTeal,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: AppTheme.spaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            'Yakında bir beacon var',
+                            style: AppTheme.styleScreenTitle.copyWith(
+                              fontSize: 17,
+                            ),
+                          ),
+                          const SizedBox(width: AppTheme.spaceSm),
+                          StatusBadge(
+                            label: beacon.proximityLabel,
+                            status: _proximityBadgeStatus(beacon.proximity),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppTheme.spaceXs),
+                      Text(
+                        'Bu cihaz şu esere eşleşiyor:',
+                        style: AppTheme.styleSupporting.copyWith(
+                          color: AppColors.mutedText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            Center(
+              child: Column(
+                children: [
+                  ArtworkPlaceholder(
+                    size: 80,
+                    emoji: artwork.icon,
+                    label: 'Artwork image',
+                  ),
+                  const SizedBox(height: AppTheme.spaceMd),
+                  Text(
+                    artwork.title,
+                    style: AppTheme.styleArtworkTitle.copyWith(fontSize: 20),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppTheme.spaceXs),
+                  Text(
+                    artwork.artist,
+                    style: AppTheme.styleArtworkArtist,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTheme.spaceLg),
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    variant: ButtonVariant.outline,
+                    onPressed: onDismiss,
+                    icon: const Icon(Icons.close),
+                    child: const Text('Reddet'),
+                  ),
+                ),
+                const SizedBox(width: AppTheme.spaceSm),
+                Expanded(
+                  child: AppButton(
+                    variant: ButtonVariant.primary,
+                    onPressed: onAccept,
+                    icon: const Icon(Icons.check_circle),
+                    child: const Text('Kabul et'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 

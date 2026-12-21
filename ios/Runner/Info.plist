@@ -2,6 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>NSCameraUsageDescription</key><string>Scan artwork QR labels.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Speak a title, command or question.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>Transcribe your spoken request.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>SmartMuseum, yakındaki müze eserlerini bulmak için Bluetooth kullanır.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>

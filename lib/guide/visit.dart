@@ -1,0 +1,723 @@
+part of '../main.dart';
+
+class _VisitScreen extends StatefulWidget {
+  final bool b;
+  final _App app;
+  const _VisitScreen(this.b, this.app);
+  @override
+  State<_VisitScreen> createState() => _Visit();
+}
+
+class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
+  _App get app => widget.app;
+  String get lang => app.lang;
+  Translate get t => app.t;
+  String get key => widget.b ? 'B' : 'A';
+  Collection get lib => app.library;
+  late final signals = Signals(lib.config);
+  final clock = time.clock.stopwatch()..start();
+  int get now => clock.elapsedMilliseconds;
+  late final radio = RadioSession(lib, (s) {
+    if (mounted) {
+      if (s != RadioStatus.on) signals.clear();
+      setState(() => status = s);
+    }
+  }, (id, r) => signals.add(id, r, now));
+  RadioStatus status = RadioStatus.starting;
+  Timer? timer;
+  List<String> nearby = [];
+  bool collapsed = false,
+      paused = false,
+      expanded = false,
+      chat = false,
+      busy = false,
+      rejected = false;
+  int until = 0, scenario = 0, session = 0;
+  Work? current;
+  int? category;
+  final search = TextEditingController(), question = TextEditingController();
+  final messages = <Map<String, String>>[];
+  late double scale = app.prefs.getDouble('size$key') ?? 1,
+      rate = app.prefs.getDouble('speed$key') ?? .5;
+  final voice = Speaker();
+  void refresh() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    voice.changed = refresh;
+    if (widget.b) {
+      radio.start();
+      timer = Timer.periodic(const Duration(milliseconds: 250), (_) => tick());
+    }
+  }
+
+  void tick() {
+    if (paused) return;
+    if (scenario == 1 || scenario == 2) {
+      signals.add(lib.works[1].id, -54, now);
+      if (scenario == 2) signals.add(lib.works[0].id, -56, now);
+    }
+    final ids = signals.candidates(now, current?.id)..sort();
+    if (!listEquals(ids, nearby)) {
+      if (nearby.isEmpty) {
+        until = now + 5000;
+        collapsed = false;
+      }
+      nearby = ids;
+      refresh();
+    }
+    if (ids.isNotEmpty && !collapsed && now >= until) {
+      collapsed = true;
+      refresh();
+    }
+  }
+
+  void reset() {
+    signals.clear();
+    nearby = [];
+    collapsed = false;
+    rejected = false;
+  }
+
+  Future<void> scan({int sim = 0, bool pause = false}) async {
+    reset();
+    scenario = sim;
+    paused = pause;
+    status = pause
+        ? RadioStatus.paused
+        : sim > 0
+        ? RadioStatus.simulation
+        : RadioStatus.starting;
+    refresh();
+    await radio.stop();
+    if (mounted && !paused && scenario == 0) await radio.start();
+  }
+
+  bool background = false;
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused) {
+      background = true;
+      voice.pause();
+      if (widget.b) {
+        reset();
+        radio.stop();
+        timer?.cancel();
+        timer = null;
+      }
+    }
+    if (state == AppLifecycleState.resumed && background) {
+      background = false;
+      if (widget.b) {
+        timer = Timer.periodic(
+          const Duration(milliseconds: 250),
+          (_) => tick(),
+        );
+        if (!paused) scan(sim: scenario);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    timer?.cancel();
+    if (widget.b) radio.stop();
+    voice.changed = null;
+    voice.stop();
+    question.dispose();
+    search.dispose();
+    super.dispose();
+  }
+
+  void notice(String msg) {
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  Future<bool> confirm(String title, {Work? work}) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: Text(title),
+          content: work == null
+              ? null
+              : SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      picture(
+                        work,
+                        height: 160,
+                        width: null,
+                        fit: BoxFit.contain,
+                      ),
+                      Text(work.title(lang)),
+                    ],
+                  ),
+                ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(
+                work == null ? t('Burada kal', 'Stay here') : t('Hayır', 'No'),
+              ),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(
+                work == null
+                    ? t('Durdur ve geç', 'Stop & switch')
+                    : t('Evet', 'Yes'),
+              ),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+  bool switching = false;
+  Future<void> choose(Work? work) async {
+    if (switching || work == current) return;
+    switching = true;
+    try {
+      if (voice.playing &&
+          !await confirm(
+            t(
+              'Anlatımı durdurup devam etmek ister misin?',
+              'Stop narration and continue?',
+            ),
+          )) {
+        return;
+      }
+      if (!mounted) return;
+      session++;
+      voice.stop();
+      messages.clear();
+      question.clear();
+      busy = false;
+      current = work;
+      expanded = false;
+      chat = false;
+      rejected = false;
+      category = null;
+      search.clear();
+      if (widget.b) tick();
+      refresh();
+    } finally {
+      switching = false;
+    }
+  }
+
+  void back() {
+    if (chat) {
+      if (voice.answer) voice.stop();
+      chat = false;
+      refresh();
+    } else if (current != null) {
+      choose(null);
+    } else {
+      Navigator.pop(context);
+    }
+  }
+
+  Widget tile(Work w) => Card(
+    color: Colors.white,
+    elevation: 0,
+    margin: const EdgeInsets.only(bottom: 10),
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: () => choose(w),
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          children: [
+            picture(w, height: 104, width: 88),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '0${lib.works.indexOf(w) + 1}',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: green,
+                      letterSpacing: 2,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  heading(w.title(lang), 21),
+                  const SizedBox(height: 4),
+                  Text(
+                    w.artist,
+                    style: const TextStyle(color: Color(0xff456066)),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios_rounded, color: green, size: 16),
+          ],
+        ),
+      ),
+    ),
+  );
+  Widget catalog() {
+    final found = lib.works.where((w) => w.matches(search.text, lang));
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        heading(t('Koleksiyon', 'Collection'), 34),
+        gap,
+        TextField(
+          controller: search,
+          onChanged: (_) => refresh(),
+          decoration: InputDecoration(
+            hintText: t('Eser veya sanatçı ara', 'Search artwork or artist'),
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: search.text.isEmpty
+                ? null
+                : IconButton(
+                    onPressed: () {
+                      search.clear();
+                      refresh();
+                    },
+                    icon: const Icon(Icons.clear),
+                    tooltip: t('Temizle', 'Clear'),
+                  ),
+          ),
+        ),
+        gap,
+        if (found.isEmpty)
+          Text(
+            t(
+              'Eser bulunamadı. Aramayı temizleyin.',
+              'No matches. Clear the search.',
+            ),
+          ),
+        ...found.map(tile),
+      ],
+    );
+  }
+
+  Widget radar() {
+    final msg = switch (status) {
+      RadioStatus.on => t(
+        'Bluetooth açık · Eserler taranıyor',
+        'Bluetooth on · Scanning',
+      ),
+      RadioStatus.paused => t('Tarama duraklatıldı', 'Scanning paused'),
+      RadioStatus.off => t(
+        'Bluetooth’u açıp tekrar dene',
+        'Turn Bluetooth on and retry',
+      ),
+      RadioStatus.denied => t(
+        'Yakındaki cihazlara erişim izni gerekiyor',
+        'Nearby device permission required',
+      ),
+      RadioStatus.missing => t(
+        'Beacon kimlikleri henüz tanımlanmadı. QR ile devam edebilirsin.',
+        'Beacon IDs not configured yet. You can use QR.',
+      ),
+      RadioStatus.failed => t('Tarama başlatılamadı', 'Scanning failed'),
+      RadioStatus.starting => t(
+        'Bluetooth kontrol ediliyor',
+        'Checking Bluetooth',
+      ),
+      RadioStatus.simulation => t(
+        'Simülasyon · Fiziksel sinyal yok',
+        'Simulation · No physical signals',
+      ),
+    };
+    return ListView(
+      padding: const EdgeInsets.all(24),
+      children: [
+        Center(
+          child: Container(
+            width: 174,
+            height: 174,
+            decoration: const BoxDecoration(
+              color: Color(0xffe6efea),
+              shape: BoxShape.circle,
+            ),
+            padding: const EdgeInsets.all(18),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: const Color(0xff91b9ac)),
+              ),
+              child: Center(
+                child: CircleAvatar(
+                  radius: 48,
+                  backgroundColor: ink,
+                  child: Icon(
+                    paused ? Icons.pause_rounded : Icons.sensors_rounded,
+                    size: 54,
+                    color: gold,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        gap,
+        Center(child: heading(t('Yakındaki eserler', 'Nearby artworks'))),
+        gap,
+        Text(
+          msg,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 16,
+            height: 1.45,
+            color: Color(0xff40595d),
+          ),
+        ),
+        gap,
+        if (status == RadioStatus.on || scenario > 0)
+          Text(
+            t(
+              'Bir esere yaklaş. Öneriyi açmak sana kalmış.',
+              'Approach an artwork. You decide what to open.',
+            ),
+            textAlign: TextAlign.center,
+          ),
+        if ([RadioStatus.denied, RadioStatus.off].contains(status))
+          TextButton(
+            onPressed: openAppSettings,
+            child: Text(t('Ayarları aç', 'Open settings')),
+          ),
+        if (![
+          RadioStatus.on,
+          RadioStatus.starting,
+          RadioStatus.paused,
+        ].contains(status))
+          OutlinedButton(
+            onPressed: () => scan(),
+            child: Text(t('Gerçek taramayı dene', 'Retry live scan')),
+          ),
+        if (demo) ...[
+          gap,
+          const Divider(),
+          Text(
+            t(
+              'Geliştirme • Sinyal simülasyonu',
+              'Development • Signal simulation',
+            ),
+          ),
+          Wrap(
+            spacing: 6,
+            children: [
+              for (int i = 1; i <= 3; i++)
+                ChoiceChip(
+                  label: Text(
+                    [
+                      t('Tek eser', 'Single'),
+                      t('İki aday', 'Two candidates'),
+                      t('Uzaklaş', 'Leave'),
+                    ][i - 1],
+                  ),
+                  selected: scenario == i,
+                  onSelected: (_) => scan(sim: i),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget suggestion() {
+    final works = lib.works.where((w) => nearby.contains(w.id)).toList();
+    if (collapsed) {
+      return FilledButton.icon(
+        onPressed: () {
+          collapsed = false;
+          until = now + 5000;
+          refresh();
+        },
+        icon: const Icon(Icons.sensors),
+        label: Text('${works.length} ${t("öneri", "nearby")}'),
+      );
+    }
+    return Card(
+      color: const Color(0xffe0f2ea),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .42,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            children: [
+              if (works.length == 1) ...[
+                Row(
+                  children: [
+                    picture(works.first, height: 70, width: 60),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          heading(works.first.title(lang), 20),
+                          Text(
+                            t(
+                              'Bu eserle ilgileniyor musun?',
+                              'Interested in this artwork?',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                FilledButton(
+                  onPressed: () => choose(works.first),
+                  child: Text(t('Evet', 'Yes')),
+                ),
+              ] else ...[
+                Text(t('Yakındaki eserlerden seç', 'Choose a nearby work')),
+                ...works.map(tile),
+              ],
+              TextButton(
+                onPressed: () {
+                  signals.reject(nearby, now);
+                  rejected = true;
+                  tick();
+                },
+                child: Text(
+                  works.length == 1
+                      ? t('Hayır', 'No')
+                      : t('Hiçbiri', 'None of these'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> settings() async {
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (c) => StatefulBuilder(
+        builder: (c, update) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                heading(t('Ayarlar', 'Settings')),
+                gap,
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final code in ['tr', 'en'])
+                      ChoiceChip(
+                        label: Text(code == 'tr' ? 'Türkçe' : 'English'),
+                        selected: lang == code,
+                        onSelected: (_) {
+                          voice.stop();
+                          app.language(code);
+                          refresh();
+                          update(() {});
+                        },
+                      ),
+                  ],
+                ),
+                gap,
+                Text(t('Yazı boyutu', 'Text size')),
+                Slider(
+                  value: scale,
+                  min: .9,
+                  max: 1.4,
+                  divisions: 5,
+                  onChanged: (v) {
+                    scale = v;
+                    app.prefs.setDouble('size$key', v);
+                    refresh();
+                    update(() {});
+                  },
+                ),
+                Text(t('Anlatım hızı', 'Narration speed')),
+                Slider(
+                  value: rate,
+                  min: .3,
+                  max: .7,
+                  divisions: 4,
+                  onChanged: (v) {
+                    rate = v;
+                    app.prefs.setDouble('speed$key', v);
+                    refresh();
+                    update(() {});
+                  },
+                ),
+                if (widget.b && demo && current != null) ...[
+                  Text(t('Sinyal simülasyonu', 'Signal simulation')),
+                  Wrap(
+                    children: [
+                      for (int i = 1; i <= 3; i++)
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pop(c);
+                            scan(sim: i);
+                          },
+                          child: Text(
+                            [
+                              t('Tek eser', 'Single'),
+                              t('İki aday', 'Two candidates'),
+                              t('Uzaklaş', 'Leave'),
+                            ][i - 1],
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+                FilledButton(
+                  onPressed: () => Navigator.pop(c),
+                  child: Text(t('Bitti', 'Done')),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+      data: media.copyWith(
+        textScaler: TextScaler.linear(media.textScaler.scale(16) / 16 * scale),
+      ),
+      child: PopScope(
+        canPop: current == null,
+        onPopInvokedWithResult: (ok, _) {
+          if (!ok) back();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            leading: BackButton(onPressed: back),
+            title: Text(
+              chat
+                  ? current!.title(lang)
+                  : 'Design $key${scenario > 0 ? " · DEMO" : ""}',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+            ),
+            actions: [
+              if (widget.b)
+                IconButton(
+                  onPressed: () => scan(sim: scenario, pause: !paused),
+                  icon: Icon(paused ? Icons.play_arrow : Icons.pause),
+                  tooltip: paused
+                      ? t('Taramayı sürdür', 'Resume scan')
+                      : t('Taramayı duraklat', 'Pause scan'),
+                ),
+              IconButton(
+                onPressed: settings,
+                icon: const Icon(Icons.tune),
+                tooltip: t('Ayarlar', 'Settings'),
+              ),
+            ],
+          ),
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 650),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: current == null
+                                ? (widget.b ? radar() : catalog())
+                                : chat
+                                ? conversation()
+                                : story(current!),
+                          ),
+                          if (voice.text.isNotEmpty && (!chat || voice.answer))
+                            Wrap(
+                              children: [
+                                IconButton(
+                                  onPressed: voice.playing
+                                      ? voice.pause
+                                      : resume,
+                                  tooltip: voice.playing
+                                      ? t('Duraklat', 'Pause')
+                                      : t('Sürdür', 'Resume'),
+                                  icon: Icon(
+                                    voice.playing
+                                        ? Icons.pause_circle
+                                        : Icons.play_circle,
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: voice.stop,
+                                  tooltip: t('Durdur', 'Stop'),
+                                  icon: const Icon(Icons.stop_circle),
+                                ),
+                              ],
+                            ),
+                          if (!chat)
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              children: [
+                                if (!widget.b || current != null)
+                                  FilledButton.icon(
+                                    onPressed: microphone,
+                                    icon: const Icon(Icons.mic),
+                                    label: Text(
+                                      current == null
+                                          ? t('Eser adını söyle', 'Speak title')
+                                          : t('Sesli komut', 'Voice command'),
+                                    ),
+                                  ),
+                                TextButton.icon(
+                                  onPressed: qr,
+                                  icon: const Icon(Icons.qr_code_scanner),
+                                  label: Text(t('QR Tara', 'Scan QR')),
+                                ),
+                                if (rejected)
+                                  TextButton(
+                                    onPressed: () {
+                                      reset();
+                                      refresh();
+                                    },
+                                    child: Text(t('Tekrar dene', 'Retry')),
+                                  ),
+                              ],
+                            ),
+                          const SizedBox(height: 8),
+                        ],
+                      ),
+                    ),
+                    if (nearby.isNotEmpty)
+                      Positioned(
+                        right: 12,
+                        left: collapsed ? null : 12,
+                        top: 4,
+                        child: suggestion(),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

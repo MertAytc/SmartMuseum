@@ -49,3 +49,17 @@ app.*.map.json
 
 # Graphify knowledge graph output (generated analysis artifacts)
 graphify-out/
+
+# Kotlin compiler sessions
+/android/.kotlin/
+
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+/pilot/*.png

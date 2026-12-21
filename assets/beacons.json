@@ -1,0 +1,24 @@
+{
+  "threshold": -65,
+  "margin": 6,
+  "gapMs": 1600,
+  "exitMs": 2400,
+  "dwellMs": 3000,
+  "devices": [
+    {
+      "artworkId": "artwork_01",
+      "protocol": "unset",
+      "identifier": ""
+    },
+    {
+      "artworkId": "artwork_02",
+      "protocol": "unset",
+      "identifier": ""
+    },
+    {
+      "artworkId": "artwork_03",
+      "protocol": "unset",
+      "identifier": ""
+    }
+  ]
+}

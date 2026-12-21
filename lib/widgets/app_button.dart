@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -16,6 +16,7 @@ class AppButton extends StatelessWidget {
     this.variant = ButtonVariant.primary,
     this.isLoading = false,
     this.fullWidth = false,
+    this.isSelected = false,
     this.icon,
   });
 
@@ -24,6 +25,8 @@ class AppButton extends StatelessWidget {
   final ButtonVariant variant;
   final bool isLoading;
   final bool fullWidth;
+  /// Seçili durumda buton filled (primary) stiline geçer ve işaret işareti gösterir.
+  final bool isSelected;
   final Widget? icon;
 
   @override
@@ -91,6 +94,28 @@ class AppButton extends StatelessWidget {
           child: content,
         );
       case ButtonVariant.outline:
+        if (isSelected) {
+          return FilledButton(
+            onPressed: effectiveOnPressed,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primaryTeal,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(vertical: 17),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppTheme.radiusMd),
+              ),
+              minimumSize: const Size(double.infinity, AppTheme.buttonHeight),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.check, size: 20, color: Colors.white),
+                const SizedBox(width: AppTheme.spaceSm),
+                content,
+              ],
+            ),
+          );
+        }
         return OutlinedButton(
           onPressed: effectiveOnPressed,
           style: OutlinedButton.styleFrom(
