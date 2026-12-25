@@ -21,6 +21,13 @@ Iterable<String> packetIds(
     yield 'manufacturer:${pair.key}:${hex(d)}';
   }
   for (final e in services.entries) {
+    // In the three observed FE9A frames, bytes 1–4 after type 0x20
+    // match the eight hex digits printed in the EL broadcast name.
+    if ((e.key == 'fe9a' || e.key == '0000fe9a-0000-1000-8000-00805f9b34fb') &&
+        e.value.length >= 5 &&
+        e.value.first == 0x20) {
+      yield 'estimote:el${hex(e.value.skip(1).take(4))}';
+    }
     if ((e.key == 'feaa' || e.key.startsWith('0000feaa-')) &&
         e.value.length >= 18 &&
         e.value.first == 0) {
@@ -74,12 +81,15 @@ class RadioSession {
       return;
     }
     try {
-      bool legacy = false;
       if (defaultTargetPlatform == TargetPlatform.android) {
-        legacy = (await DeviceInfoPlugin().androidInfo).version.sdkInt < 31;
-        final requests = legacy
-            ? [Permission.locationWhenInUse]
-            : [Permission.bluetoothScan, Permission.bluetoothConnect];
+        final sdk = (await DeviceInfoPlugin().androidInfo).version.sdkInt;
+        final requests = [
+          Permission.locationWhenInUse,
+          if (sdk >= 31) ...[
+            Permission.bluetoothScan,
+            Permission.bluetoothConnect,
+          ],
+        ];
         if ((await requests.request()).values.any((s) => !s.isGranted)) {
           report(RadioStatus.denied);
           return;
@@ -106,22 +116,31 @@ class RadioSession {
                 if (token != generation) return;
                 for (final row in rows) {
                   final a = row.advertisementData;
-                  for (final key in packetIds(
+                  final keys = packetIds(
                     a.manufacturerData,
                     a.serviceData.map(
                       (k, v) => MapEntry(k.toString().toLowerCase(), v),
                     ),
-                  )) {
+                  ).toList();
+                  // Some Android scans only include the name and maker.
+                  if (a.manufacturerData.containsKey(0x015d) &&
+                      !keys.any((k) => k.startsWith('estimote:'))) {
+                    keys.add('estimote:${a.advName.toLowerCase()}');
+                  }
+                  for (final key in keys) {
                     final id = mapping[key];
-                    if (id != null) observe(id, row.rssi);
+                    if (id != null) {
+                      observe(id, row.rssi);
+                      break;
+                    }
                   }
                 }
               }, onError: (_) => report(RadioStatus.failed));
               await FlutterBluePlus.startScan(
                 continuousUpdates: true,
                 oneByOne: true,
-                androidUsesFineLocation: legacy,
-                androidCheckLocationServices: legacy,
+                androidUsesFineLocation: true,
+                androidCheckLocationServices: true,
               );
               if (token != generation) {
                 await FlutterBluePlus.stopScan();

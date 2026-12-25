@@ -17,12 +17,31 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   late final signals = Signals(lib.config);
   final clock = time.clock.stopwatch()..start();
   int get now => clock.elapsedMilliseconds;
-  late final radio = RadioSession(lib, (s) {
-    if (mounted) {
-      if (s != RadioStatus.on) signals.clear();
-      setState(() => status = s);
-    }
-  }, (id, r) => signals.add(id, r, now));
+  late final radio = RadioSession(
+    lib,
+    (s) {
+      if (mounted) {
+        if (s != RadioStatus.on) reset();
+        setState(() => status = s);
+      }
+    },
+    (id, r) {
+      if (paused || scenario != 0 || background || r >= 0 || r < -127) return;
+      final ms = now;
+      if (demo) samples.putIfAbsent(id, _SignalHistory.new).add(r, ms);
+      signals.add(id, r, ms);
+    },
+  );
+  final samples = <String, _SignalHistory>{};
+  bool debugging = false;
+  static const manual = 4;
+  late final powers = {for (final work in lib.works) work.id: -85};
+
+  void openManual() {
+    if (scenario != manual || paused) scan(sim: manual);
+    setState(() => debugging = true);
+  }
+
   RadioStatus status = RadioStatus.starting;
   Timer? timer;
   List<String> nearby = [];
@@ -57,11 +76,32 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
 
   void tick() {
     if (paused) return;
-    if (scenario == 1 || scenario == 2) {
-      signals.add(lib.works[1].id, -54, now);
-      if (scenario == 2) signals.add(lib.works[0].id, -56, now);
+    if (debugging) refresh();
+    if (scenario != 0) {
+      final ms = now;
+      void emit(String id, int power) {
+        samples.putIfAbsent(id, _SignalHistory.new).add(power, ms);
+        signals.add(id, power, ms);
+      }
+
+      if (scenario == manual) {
+        powers.forEach(emit);
+      } else if (scenario == 1 || scenario == 2) {
+        emit(lib.works[1].id, -54);
+        if (scenario == 2) emit(lib.works[0].id, -56);
+      }
     }
     final ids = signals.candidates(now, current?.id)..sort();
+    final ranked = signals.candidates(now);
+    if (!debugging &&
+        !switching &&
+        !voice.playing &&
+        !chat &&
+        ranked.length == 1 &&
+        ranked.single != current?.id) {
+      final work = lib.works.firstWhere((w) => w.id == ranked.single);
+      choose(work);
+    }
     if (!listEquals(ids, nearby)) {
       if (nearby.isEmpty) {
         until = now + 5000;
@@ -77,6 +117,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   }
 
   void reset() {
+    samples.clear();
     signals.clear();
     nearby = [];
     collapsed = false;
@@ -221,6 +262,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
       chat = false;
       refresh();
     } else if (current != null) {
+      if (widget.b) signals.reject([current!.id], now);
       choose(null);
     } else {
       Navigator.pop(context);
@@ -307,35 +349,36 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
     );
   }
 
+  String get scanMessage => switch (status) {
+    RadioStatus.on => t(
+      'Bluetooth açık · Eserler taranıyor',
+      'Bluetooth on · Scanning',
+    ),
+    RadioStatus.paused => t('Tarama duraklatıldı', 'Scanning paused'),
+    RadioStatus.off => t(
+      'Bluetooth’u açıp tekrar dene',
+      'Turn Bluetooth on and retry',
+    ),
+    RadioStatus.denied => t(
+      'Yakındaki cihazlar ve hassas konum izinlerini kontrol et',
+      'Check Nearby devices and precise location permissions',
+    ),
+    RadioStatus.missing => t(
+      'Beacon kimlikleri henüz tanımlanmadı. QR ile devam edebilirsin.',
+      'Beacon IDs not configured yet. You can use QR.',
+    ),
+    RadioStatus.failed => t('Tarama başlatılamadı', 'Scanning failed'),
+    RadioStatus.starting => t(
+      'Bluetooth kontrol ediliyor',
+      'Checking Bluetooth',
+    ),
+    RadioStatus.simulation => t(
+      'Simülasyon · Fiziksel sinyal yok',
+      'Simulation · No physical signals',
+    ),
+  };
   Widget radar() {
-    final msg = switch (status) {
-      RadioStatus.on => t(
-        'Bluetooth açık · Eserler taranıyor',
-        'Bluetooth on · Scanning',
-      ),
-      RadioStatus.paused => t('Tarama duraklatıldı', 'Scanning paused'),
-      RadioStatus.off => t(
-        'Bluetooth’u açıp tekrar dene',
-        'Turn Bluetooth on and retry',
-      ),
-      RadioStatus.denied => t(
-        'Yakındaki cihazlara erişim izni gerekiyor',
-        'Nearby device permission required',
-      ),
-      RadioStatus.missing => t(
-        'Beacon kimlikleri henüz tanımlanmadı. QR ile devam edebilirsin.',
-        'Beacon IDs not configured yet. You can use QR.',
-      ),
-      RadioStatus.failed => t('Tarama başlatılamadı', 'Scanning failed'),
-      RadioStatus.starting => t(
-        'Bluetooth kontrol ediliyor',
-        'Checking Bluetooth',
-      ),
-      RadioStatus.simulation => t(
-        'Simülasyon · Fiziksel sinyal yok',
-        'Simulation · No physical signals',
-      ),
-    };
+    final msg = scanMessage;
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -426,6 +469,10 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
                   selected: scenario == i,
                   onSelected: (_) => scan(sim: i),
                 ),
+              ActionChip(
+                label: Text(t('Sinyalleri ayarla', 'Adjust signals')),
+                onPressed: openManual,
+              ),
             ],
           ),
         ],
@@ -597,6 +644,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    if (demo && debugging) return beaconDebug();
     final media = MediaQuery.of(context);
     return MediaQuery(
       data: media.copyWith(
@@ -617,6 +665,14 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
             actions: [
+              if (demo && widget.b && current == null)
+                IconButton(
+                  tooltip: 'Beacon Debug',
+                  icon: const Icon(Icons.bug_report_outlined),
+                  onPressed: () {
+                    setState(() => debugging = true);
+                  },
+                ),
               if (widget.b)
                 IconButton(
                   onPressed: () => scan(sim: scenario, pause: !paused),

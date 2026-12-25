@@ -37,7 +37,7 @@ Birden fazla hedef varsa örneğin `flutter run -d emulator-5554` kullanın. İl
 
 ## Gerçek cihaz ve pilot
 
-- **Bluetooth** · [Eşleştirme dosyasına](assets/beacons.json) gerçek kimlikleri girin. Üç saniye ve sinyal eşikleri sahada kalibre edilecek başlangıç değerleridir.
+- **Bluetooth** · Üç Estimote [eşleştirmesini](assets/beacons.json) Design B’deki [Beacon Debug ekranından](docs/SETUP.md#gerçek-ble) kontrol edin. Üç saniye ve sinyal eşikleri sahada kalibre edilecek başlangıç değerleridir.
 - **Ses** · Telefonun konuşma tanıma ve seslendirme paketlerini kontrol edin. Kamera, mikrofon ve fiziksel beacon davranışını salonda doğrulayın.
 - **Claude** · Sunucu olmadan geliştirme sürümü yerel özeti simülasyon olarak gösterir. Canlı yanıt için [FastAPI ve HTTPS kurulumu](docs/SETUP.md) gerekir. Anahtar yalnız sunucuda kalır.
 - **Araştırma** · [Görev sırası ve 24 kabul senaryosu](pilot/checklist.md). Simülasyon gözlemlerini ziyaretçi verisi olarak kullanmayın. Örnek içerikler müze onayı bekliyor.

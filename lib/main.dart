@@ -17,6 +17,7 @@ import 'package:http/http.dart' as http;
 import 'guide/catalog.dart';
 import 'guide/radio.dart';
 part 'guide/visit.dart';
+part 'guide/beacon_debug.dart';
 part 'guide/input.dart';
 part 'guide/story.dart';
 

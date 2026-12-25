@@ -34,7 +34,11 @@ pilot/QR.pdf dosyasını yazdırın. Veri değiştiğinde python -m pip install 
 
 ## Gerçek BLE
 
-assets/beacons.json dosyasındaki cihazlar bilerek boş. Önce her cihazı tek tek açıp BLE tarama uygulamasında reklam türünü ve sabit alanları doğrulayın. Telefon adresini kullanmayın. Her artworkId için protocol ve identifier doldurup tekrar derleyin.
+Android telefonda Bluetooth ve konumu açın. `flutter run` ile Design B’ye girin. Yakındaki cihazlar ve kullanım sırasında hassas konum izinlerini verin. Üstteki böcek simgesi Beacon Debug ekranını açar (debug veya DEMO). Gerçek BLE seçeneğiyle tek tek cihazları yaklaştırarak ad ve sinyal grafiğini kontrol edin.
+
+Emülatörde Design B → Sinyalleri ayarla (Adjust signals) yolunu kullanın. Üç kaydırıcı −100 ile −30 dBm arasında çalışır. Tek eser için birini −50 yapın. İki aday için diğerini −53 yapın. Design B’de göster düğmesi ayarları korur ve üç saniyelik beklemeyi yeniden başlatır. Sıfırla tüm manuel değerleri −85 dBm yapar.
+
+assets/beacons.json başlangıç eşlemesi EL1FCFA20E → Ayakkabılar, EL2817EC50 → Arleslı Kadın, ELA5696221 → Üç Kadın. Fiziksel yerleşime göre identifier değerlerini değiştirip yeniden derleyin. Bu üç cihaz için estimote anahtarı FE9A servis verisindeki 20 hex baytını izleyen dört bayttan türetilir (EL + 8 hex). Alternatif olarak 015D üreticisiyle birlikte yayın adı okunur. Sahada yeniden tarayıp kimliklerin aynı kaldığını doğrulayın.
 
 - ibeacon için UUID (tire yok) + major + minor, toplam 40 küçük hex karakter. Major ve minor ayrı ayrı dört hex rakamdır.
 - eddystone için UID namespace + instance, 32 hex karakter.
@@ -46,7 +50,7 @@ Başlangıç değerleri −65 dBm eşik, 6 dB fark, 1600 ms örnek boşluğu, 24
 
 speech_to_text sistem tanıyıcısını, flutter_tts yerleşik konuşma motorunu kullanır. Türkçe ve İngilizce dil paketlerini cihazda doğrulayın. Manuel Bitir düğmesi vardır. Sistem erken sonlandırabilir. Metin düzenlenebilir. TTS duraklatmadan sonra son cümlenin başından sürer. Örnek komutlar “açıklamayı oku”, “duraklat”, “devam et”, “durdur”, “daha fazla”, “daha az”, “sanatçıyı anlat”, “tarihsel arka planı oku”. Uygulama kayıt saklamaz. Platformun ses hizmeti çevrimiçi çalışabilir.
 
-Android 12 ve sonrasında B için yakındaki cihazlar, eski sürümlerde konum izni gerekebilir. Kamera ve mikrofon kullanım anında istenir. iOS açıklamaları Info.plist içinde. macOS/Xcode ile izinler, ses dili, BLE reklam görünürlüğü ve gerçek cihaz testi gerekir. Özellikle iBeacon için iOS Core Location uyarlaması gerekebilir.
+Android’de B eser yakınlığı için konum izni, Android 12 ve sonrasında ayrıca yakındaki cihazlar izni ister. Kamera ve mikrofon kullanım anında istenir. iOS açıklamaları Info.plist içinde. macOS/Xcode ile izinler, ses dili, BLE reklam görünürlüğü ve gerçek cihaz testi gerekir. Özellikle iBeacon için iOS Core Location uyarlaması gerekebilir.
 
 ## Claude aracısı
 

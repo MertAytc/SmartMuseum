@@ -1,5 +1,5 @@
 {
-  "threshold": -65,
+  "threshold": -100,
   "margin": 6,
   "gapMs": 1600,
   "exitMs": 2400,
@@ -7,18 +7,18 @@
   "devices": [
     {
       "artworkId": "artwork_01",
-      "protocol": "unset",
-      "identifier": ""
+      "protocol": "estimote",
+      "identifier": "EL1FCFA20E"
     },
     {
       "artworkId": "artwork_02",
-      "protocol": "unset",
-      "identifier": ""
+      "protocol": "estimote",
+      "identifier": "EL2817EC50"
     },
     {
       "artworkId": "artwork_03",
-      "protocol": "unset",
-      "identifier": ""
+      "protocol": "estimote",
+      "identifier": "ELA5696221"
     }
   ]
 }
