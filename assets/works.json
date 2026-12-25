@@ -91,5 +91,923 @@
         "A tree trunk divides the right side vertically."
       ]
     }
+  },
+  {
+    "id": "artwork_04",
+    "artist": "Vincent van Gogh",
+    "originalTitle": "Wheat Field with Cypresses",
+    "qrPayload": "QR-004",
+    "imageAsset": "assets/met-436535.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436535",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-42549-001.jpg",
+    "credit": "Purchase, The Annenberg Foundation Gift, 1993",
+    "tr": {
+      "title": "Servili Buğday Tarlası",
+      "summary": "Koyu serviler sarı tarlanın üzerinde yükseliyor.",
+      "details": "Vincent van Gogh bu eseri 1889 tarihinde yaptı. Bulutlarla ağaçların kıvrımlarını karşılaştır.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Koyu serviler sarı tarlanın üzerinde yükseliyor. Bulutlarla ağaçların kıvrımlarını karşılaştır.",
+        "Eserin tarihi 1889. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 1993.132."
+      ]
+    },
+    "en": {
+      "title": "Wheat Field with Cypresses",
+      "summary": "Dark cypresses rise above the yellow field.",
+      "details": "Vincent van Gogh created this work in 1889. Compare the curves of the trees and clouds.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Dark cypresses rise above the yellow field. Compare the curves of the trees and clouds.",
+        "The Metropolitan Museum of Art dates this work to 1889.",
+        "Oil on canvas.",
+        "Museum accession number 1993.132."
+      ]
+    }
+  },
+  {
+    "id": "artwork_05",
+    "artist": "Vincent van Gogh",
+    "originalTitle": "Irises",
+    "qrPayload": "QR-005",
+    "imageAsset": "assets/met-436528.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436528",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP346474.jpg",
+    "credit": "Gift of Adele R. Levy, 1958",
+    "tr": {
+      "title": "Süsenler",
+      "summary": "Bir vazodaki süsenler resmin kenarlarına yayılıyor.",
+      "details": "Vincent van Gogh bu eseri 1890 tarihinde yaptı. Çiçeklerin arasındaki boşluklarda arka planın rengini izle.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Bir vazodaki süsenler resmin kenarlarına yayılıyor. Çiçeklerin arasındaki boşluklarda arka planın rengini izle.",
+        "Eserin tarihi 1890. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 58.187."
+      ]
+    },
+    "en": {
+      "title": "Irises",
+      "summary": "Irises in a vase spread to the edges of the picture.",
+      "details": "Vincent van Gogh created this work in 1890. Trace the background colour between the petals.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Irises in a vase spread to the edges of the picture. Trace the background colour between the petals.",
+        "The Metropolitan Museum of Art dates this work to 1890.",
+        "Oil on canvas.",
+        "Museum accession number 58.187."
+      ]
+    }
+  },
+  {
+    "id": "artwork_06",
+    "artist": "Vincent van Gogh",
+    "originalTitle": "Roses",
+    "qrPayload": "QR-006",
+    "imageAsset": "assets/met-436534.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436534",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP346475.jpg",
+    "credit": "The Walter H. and Leonore Annenberg Collection, Gift of Walter H. and Leonore Annenberg, 1993, Bequest of Walter H. Annenberg, 2002",
+    "tr": {
+      "title": "Güller",
+      "summary": "Açık renkli güller yeşil yaprakların arasında toplanıyor.",
+      "details": "Vincent van Gogh bu eseri 1890 tarihinde yaptı. Vazonun yuvarlak çizgisiyle yaprakların sivri uçlarını karşılaştır.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Açık renkli güller yeşil yaprakların arasında toplanıyor. Vazonun yuvarlak çizgisiyle yaprakların sivri uçlarını karşılaştır.",
+        "Eserin tarihi 1890. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 1993.400.5."
+      ]
+    },
+    "en": {
+      "title": "Roses",
+      "summary": "Pale roses cluster among green leaves.",
+      "details": "Vincent van Gogh created this work in 1890. Compare the round vase with the pointed leaves.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Pale roses cluster among green leaves. Compare the round vase with the pointed leaves.",
+        "The Metropolitan Museum of Art dates this work to 1890.",
+        "Oil on canvas.",
+        "Museum accession number 1993.400.5."
+      ]
+    }
+  },
+  {
+    "id": "artwork_07",
+    "artist": "Vincent van Gogh",
+    "originalTitle": "Women Picking Olives",
+    "qrPayload": "QR-007",
+    "imageAsset": "assets/met-436536.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436536",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-17161-001.jpg",
+    "credit": "The Walter H. and Leonore Annenberg Collection, Gift of Walter H. and Leonore Annenberg, 1995, Bequest of Walter H. Annenberg, 2002",
+    "tr": {
+      "title": "Zeytin Toplayan Kadınlar",
+      "summary": "Kadınlar zeytin ağaçlarının altında çalışıyor.",
+      "details": "Vincent van Gogh bu eseri 1889 tarihinde yaptı. Figürlerin hareketini dalların yönüyle birlikte takip et.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Kadınlar zeytin ağaçlarının altında çalışıyor. Figürlerin hareketini dalların yönüyle birlikte takip et.",
+        "Eserin tarihi 1889. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 1995.535."
+      ]
+    },
+    "en": {
+      "title": "Women Picking Olives",
+      "summary": "Women work beneath olive trees.",
+      "details": "Vincent van Gogh created this work in 1889. Follow the gestures of the figures into the branches.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Women work beneath olive trees. Follow the gestures of the figures into the branches.",
+        "The Metropolitan Museum of Art dates this work to 1889.",
+        "Oil on canvas.",
+        "Museum accession number 1995.535."
+      ]
+    }
+  },
+  {
+    "id": "artwork_08",
+    "artist": "Vincent van Gogh",
+    "originalTitle": "Sunflowers",
+    "qrPayload": "QR-008",
+    "imageAsset": "assets/met-436524.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436524",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-41223-001.jpg",
+    "credit": "Rogers Fund, 1949",
+    "tr": {
+      "title": "Ayçiçekleri",
+      "summary": "Kesilmiş ayçiçekleri yakından görülüyor.",
+      "details": "Vincent van Gogh bu eseri 1887 tarihinde yaptı. Tohumların merkezden dışarı doğru nasıl dizildiğine bak.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Kesilmiş ayçiçekleri yakından görülüyor. Tohumların merkezden dışarı doğru nasıl dizildiğine bak.",
+        "Eserin tarihi 1887. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 49.41."
+      ]
+    },
+    "en": {
+      "title": "Sunflowers",
+      "summary": "Cut sunflowers are seen at close range.",
+      "details": "Vincent van Gogh created this work in 1887. Look at how the seeds radiate from the centre.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Cut sunflowers are seen at close range. Look at how the seeds radiate from the centre.",
+        "The Metropolitan Museum of Art dates this work to 1887.",
+        "Oil on canvas.",
+        "Museum accession number 49.41."
+      ]
+    }
+  },
+  {
+    "id": "artwork_09",
+    "artist": "Vincent van Gogh",
+    "originalTitle": "First Steps, after Millet",
+    "qrPayload": "QR-009",
+    "imageAsset": "assets/met-436526.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436526",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP124808.jpg",
+    "credit": "Gift of George N. and Helen M. Richard, 1964",
+    "tr": {
+      "title": "İlk Adımlar, Millet’den Sonra",
+      "summary": "Bir çocuk kendisine uzanan kollara doğru adım atıyor.",
+      "details": "Vincent van Gogh bu eseri 1890 tarihinde yaptı. İki yetişkinin arasındaki boşluk çocuğun yürüyeceği yolu gösteriyor.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Bir çocuk kendisine uzanan kollara doğru adım atıyor. İki yetişkinin arasındaki boşluk çocuğun yürüyeceği yolu gösteriyor.",
+        "Eserin tarihi 1890. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 64.165.2."
+      ]
+    },
+    "en": {
+      "title": "First Steps, after Millet",
+      "summary": "A child steps towards outstretched arms.",
+      "details": "Vincent van Gogh created this work in 1890. The space between the adults marks the distance the child will walk.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "A child steps towards outstretched arms. The space between the adults marks the distance the child will walk.",
+        "The Metropolitan Museum of Art dates this work to 1890.",
+        "Oil on canvas.",
+        "Museum accession number 64.165.2."
+      ]
+    }
+  },
+  {
+    "id": "artwork_10",
+    "artist": "Vincent van Gogh",
+    "originalTitle": "The Flowering Orchard",
+    "qrPayload": "QR-010",
+    "imageAsset": "assets/met-436527.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436527",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-14936-045.jpg",
+    "credit": "The Mr. and Mrs. Henry Ittleson Jr. Purchase Fund, 1956",
+    "tr": {
+      "title": "Çiçek Açan Meyve Bahçesi",
+      "summary": "İnce dallar bahar çiçekleriyle örtülmüş.",
+      "details": "Vincent van Gogh bu eseri 1888 tarihinde yaptı. Ön plandaki gövdelerle uzaktaki ağaçların boylarını karşılaştır.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "İnce dallar bahar çiçekleriyle örtülmüş. Ön plandaki gövdelerle uzaktaki ağaçların boylarını karşılaştır.",
+        "Eserin tarihi 1888. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 56.13."
+      ]
+    },
+    "en": {
+      "title": "The Flowering Orchard",
+      "summary": "Spring blossoms cover slender branches.",
+      "details": "Vincent van Gogh created this work in 1888. Compare the height of trees in the foreground and in the distance.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Spring blossoms cover slender branches. Compare the height of trees in the foreground and in the distance.",
+        "The Metropolitan Museum of Art dates this work to 1888.",
+        "Oil on canvas.",
+        "Museum accession number 56.13."
+      ]
+    }
+  },
+  {
+    "id": "artwork_11",
+    "artist": "Vincent van Gogh",
+    "originalTitle": "Cypresses",
+    "qrPayload": "QR-011",
+    "imageAsset": "assets/met-437980.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/437980",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP130999.jpg",
+    "credit": "Rogers Fund, 1949",
+    "tr": {
+      "title": "Serviler",
+      "summary": "Servi ağaçları neredeyse tüm tuvali kaplıyor.",
+      "details": "Vincent van Gogh bu eseri 1889 tarihinde yaptı. Gözünü ağaçların tabanından gökyüzüne doğru gezdir.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Servi ağaçları neredeyse tüm tuvali kaplıyor. Gözünü ağaçların tabanından gökyüzüne doğru gezdir.",
+        "Eserin tarihi 1889. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 49.30."
+      ]
+    },
+    "en": {
+      "title": "Cypresses",
+      "summary": "Cypresses fill most of the canvas.",
+      "details": "Vincent van Gogh created this work in 1889. Follow the trees from their base to the sky.",
+      "categories": [
+        "Vincent van Gogh · 1853–1890",
+        "Cypresses fill most of the canvas. Follow the trees from their base to the sky.",
+        "The Metropolitan Museum of Art dates this work to 1889.",
+        "Oil on canvas.",
+        "Museum accession number 49.30."
+      ]
+    }
+  },
+  {
+    "id": "artwork_12",
+    "artist": "Johannes Vermeer",
+    "originalTitle": "Young Woman with a Lute",
+    "qrPayload": "QR-012",
+    "imageAsset": "assets/met-437880.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/437880",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP354965.jpg",
+    "credit": "Bequest of Collis P. Huntington, 1900",
+    "tr": {
+      "title": "Lavtalı Genç Kadın",
+      "summary": "Lavta tutan genç kadın pencereye doğru bakıyor.",
+      "details": "Johannes Vermeer bu eseri yaklaşık 1662–63 tarihinde yaptı. Bakışının yönü resmin dışında ne olabileceğini düşündürüyor.",
+      "categories": [
+        "Johannes Vermeer · 1632–1675",
+        "Lavta tutan genç kadın pencereye doğru bakıyor. Bakışının yönü resmin dışında ne olabileceğini düşündürüyor.",
+        "Eserin tarihi yaklaşık 1662–63. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 25.110.24."
+      ]
+    },
+    "en": {
+      "title": "Young Woman with a Lute",
+      "summary": "A young woman holding a lute looks towards a window.",
+      "details": "Johannes Vermeer created this work in ca. 1662–63. Her gaze invites you to imagine what lies outside the frame.",
+      "categories": [
+        "Johannes Vermeer · 1632–1675",
+        "A young woman holding a lute looks towards a window. Her gaze invites you to imagine what lies outside the frame.",
+        "The Metropolitan Museum of Art dates this work to ca. 1662–63.",
+        "Oil on canvas.",
+        "Museum accession number 25.110.24."
+      ]
+    }
+  },
+  {
+    "id": "artwork_13",
+    "artist": "Johannes Vermeer",
+    "originalTitle": "Study of a Young Woman",
+    "qrPayload": "QR-013",
+    "imageAsset": "assets/met-437879.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/437879",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP353256.jpg",
+    "credit": "Gift of Mr. and Mrs. Charles Wrightsman, in memory of Theodore Rousseau Jr., 1979",
+    "tr": {
+      "title": "Genç Kadın Etüdü",
+      "summary": "Genç kadın omzunun üzerinden izleyiciye bakıyor.",
+      "details": "Johannes Vermeer bu eseri yaklaşık 1665–67 tarihinde yaptı. Yanaklarındaki yumuşak ışığın gölgeye geçtiği yeri bul.",
+      "categories": [
+        "Johannes Vermeer · 1632–1675",
+        "Genç kadın omzunun üzerinden izleyiciye bakıyor. Yanaklarındaki yumuşak ışığın gölgeye geçtiği yeri bul.",
+        "Eserin tarihi yaklaşık 1665–67. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 1979.396.1."
+      ]
+    },
+    "en": {
+      "title": "Study of a Young Woman",
+      "summary": "A young woman looks back over her shoulder.",
+      "details": "Johannes Vermeer created this work in ca. 1665–67. Find where the soft light on her cheek turns to shadow.",
+      "categories": [
+        "Johannes Vermeer · 1632–1675",
+        "A young woman looks back over her shoulder. Find where the soft light on her cheek turns to shadow.",
+        "The Metropolitan Museum of Art dates this work to ca. 1665–67.",
+        "Oil on canvas.",
+        "Museum accession number 1979.396.1."
+      ]
+    }
+  },
+  {
+    "id": "artwork_14",
+    "artist": "Johannes Vermeer",
+    "originalTitle": "Young Woman with a Water Pitcher",
+    "qrPayload": "QR-014",
+    "imageAsset": "assets/met-437881.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/437881",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP353257.jpg",
+    "credit": "Marquand Collection, Gift of Henry G. Marquand, 1889",
+    "tr": {
+      "title": "Su Sürahili Genç Kadın",
+      "summary": "Bir kadın pencereyle sürahi arasında duruyor.",
+      "details": "Johannes Vermeer bu eseri yaklaşık 1662 tarihinde yaptı. Pencereden gelen ışığın metaldeki yansımasını ara.",
+      "categories": [
+        "Johannes Vermeer · 1632–1675",
+        "Bir kadın pencereyle sürahi arasında duruyor. Pencereden gelen ışığın metaldeki yansımasını ara.",
+        "Eserin tarihi yaklaşık 1662. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 89.15.21."
+      ]
+    },
+    "en": {
+      "title": "Young Woman with a Water Pitcher",
+      "summary": "A woman stands between a window and a pitcher.",
+      "details": "Johannes Vermeer created this work in ca. 1662. Look for the window light reflected in the metal.",
+      "categories": [
+        "Johannes Vermeer · 1632–1675",
+        "A woman stands between a window and a pitcher. Look for the window light reflected in the metal.",
+        "The Metropolitan Museum of Art dates this work to ca. 1662.",
+        "Oil on canvas.",
+        "Museum accession number 89.15.21."
+      ]
+    }
+  },
+  {
+    "id": "artwork_15",
+    "artist": "Johannes Vermeer",
+    "originalTitle": "A Maid Asleep",
+    "qrPayload": "QR-015",
+    "imageAsset": "assets/met-437878.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/437878",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP355525.jpg",
+    "credit": "Bequest of Benjamin Altman, 1913",
+    "tr": {
+      "title": "Uyuyan Hizmetçi",
+      "summary": "Bir kadın masada başını eline yaslamış.",
+      "details": "Johannes Vermeer bu eseri yaklaşık 1656–57 tarihinde yaptı. Arka plandaki açık kapı bakışı ikinci bir odaya taşıyor.",
+      "categories": [
+        "Johannes Vermeer · 1632–1675",
+        "Bir kadın masada başını eline yaslamış. Arka plandaki açık kapı bakışı ikinci bir odaya taşıyor.",
+        "Eserin tarihi yaklaşık 1656–57. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 14.40.611."
+      ]
+    },
+    "en": {
+      "title": "A Maid Asleep",
+      "summary": "A woman rests her head on her hand at a table.",
+      "details": "Johannes Vermeer created this work in ca. 1656–57. An open doorway draws the eye into a second room.",
+      "categories": [
+        "Johannes Vermeer · 1632–1675",
+        "A woman rests her head on her hand at a table. An open doorway draws the eye into a second room.",
+        "The Metropolitan Museum of Art dates this work to ca. 1656–57.",
+        "Oil on canvas.",
+        "Museum accession number 14.40.611."
+      ]
+    }
+  },
+  {
+    "id": "artwork_16",
+    "artist": "Joseph Mallord William Turner",
+    "originalTitle": "Venice, from the Porch of Madonna della Salute",
+    "qrPayload": "QR-016",
+    "imageAsset": "assets/met-437853.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/437853",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP169568.jpg",
+    "credit": "Bequest of Cornelius Vanderbilt, 1899",
+    "tr": {
+      "title": "Santa Maria della Salute’den Venedik",
+      "summary": "Venedik yapıları su boyunca sıralanıyor.",
+      "details": "Joseph Mallord William Turner bu eseri yaklaşık 1835 tarihinde yaptı. Uzaklaştıkça mimari ayrıntıların nasıl silikleştiğini izle.",
+      "categories": [
+        "Joseph Mallord William Turner · 1775–1851",
+        "Venedik yapıları su boyunca sıralanıyor. Uzaklaştıkça mimari ayrıntıların nasıl silikleştiğini izle.",
+        "Eserin tarihi yaklaşık 1835. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 99.31."
+      ]
+    },
+    "en": {
+      "title": "Venice, from the Porch of Madonna della Salute",
+      "summary": "Buildings line the water in Venice.",
+      "details": "Joseph Mallord William Turner created this work in ca. 1835. Notice how architectural details fade in the distance.",
+      "categories": [
+        "Joseph Mallord William Turner · 1775–1851",
+        "Buildings line the water in Venice. Notice how architectural details fade in the distance.",
+        "The Metropolitan Museum of Art dates this work to ca. 1835.",
+        "Oil on canvas.",
+        "Museum accession number 99.31."
+      ]
+    }
+  },
+  {
+    "id": "artwork_17",
+    "artist": "Honoré Daumier",
+    "originalTitle": "The Third-Class Carriage",
+    "qrPayload": "QR-017",
+    "imageAsset": "assets/met-436095.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436095",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-21027-001.jpg",
+    "credit": "H. O. Havemeyer Collection, Bequest of Mrs. H. O. Havemeyer, 1929",
+    "tr": {
+      "title": "Üçüncü Sınıf Vagon",
+      "summary": "Yolcular dar bir vagonda yan yana oturuyor.",
+      "details": "Honoré Daumier bu eseri 1864 tarihinde yaptı. Ön sıradaki yolcularla arkadaki kalabalığın yüzlerini karşılaştır.",
+      "categories": [
+        "Honoré Daumier · 1808–1879",
+        "Yolcular dar bir vagonda yan yana oturuyor. Ön sıradaki yolcularla arkadaki kalabalığın yüzlerini karşılaştır.",
+        "Eserin tarihi 1864. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 29.100.129."
+      ]
+    },
+    "en": {
+      "title": "The Third-Class Carriage",
+      "summary": "Passengers sit side by side in a crowded carriage.",
+      "details": "Honoré Daumier created this work in 1864. Compare the faces in the front row with the crowd behind.",
+      "categories": [
+        "Honoré Daumier · 1808–1879",
+        "Passengers sit side by side in a crowded carriage. Compare the faces in the front row with the crowd behind.",
+        "The Metropolitan Museum of Art dates this work to 1864.",
+        "Oil on canvas.",
+        "Museum accession number 29.100.129."
+      ]
+    }
+  },
+  {
+    "id": "artwork_18",
+    "artist": "Jacques Louis David",
+    "originalTitle": "The Death of Socrates",
+    "qrPayload": "QR-018",
+    "imageAsset": "assets/met-436105.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436105",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-13139-001.jpg",
+    "credit": "Catharine Lorillard Wolfe Collection, Wolfe Fund, 1931",
+    "tr": {
+      "title": "Sokrates’in Ölümü",
+      "summary": "Sokrates çevresindeki insanlara seslenirken bir elini kaldırıyor.",
+      "details": "Jacques Louis David bu eseri 1787 tarihinde yaptı. Kadehle yukarıyı gösteren parmak arasındaki mesafeye bak.",
+      "categories": [
+        "Jacques Louis David · 1748–1825",
+        "Sokrates çevresindeki insanlara seslenirken bir elini kaldırıyor. Kadehle yukarıyı gösteren parmak arasındaki mesafeye bak.",
+        "Eserin tarihi 1787. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 31.45."
+      ]
+    },
+    "en": {
+      "title": "The Death of Socrates",
+      "summary": "Socrates raises one hand as he addresses those around him.",
+      "details": "Jacques Louis David created this work in 1787. Notice the distance between the cup and the raised finger.",
+      "categories": [
+        "Jacques Louis David · 1748–1825",
+        "Socrates raises one hand as he addresses those around him. Notice the distance between the cup and the raised finger.",
+        "The Metropolitan Museum of Art dates this work to 1787.",
+        "Oil on canvas.",
+        "Museum accession number 31.45."
+      ]
+    }
+  },
+  {
+    "id": "artwork_19",
+    "artist": "Paul Cézanne",
+    "originalTitle": "Still Life with Jar, Cup, and Apples",
+    "qrPayload": "QR-019",
+    "imageAsset": "assets/met-435884.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/435884",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP130322.jpg",
+    "credit": "H. O. Havemeyer Collection, Bequest of Mrs. H. O. Havemeyer, 1929",
+    "tr": {
+      "title": "Kavanoz, Fincan ve Elmalar",
+      "summary": "Elmalar ve kaplar bir masa üzerinde bir araya geliyor.",
+      "details": "Paul Cézanne bu eseri yaklaşık 1877 tarihinde yaptı. Fincanın ağzındaki elipsi elmaların yuvarlaklığıyla karşılaştır.",
+      "categories": [
+        "Paul Cézanne · 1839–1906",
+        "Elmalar ve kaplar bir masa üzerinde bir araya geliyor. Fincanın ağzındaki elipsi elmaların yuvarlaklığıyla karşılaştır.",
+        "Eserin tarihi yaklaşık 1877. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 29.100.66."
+      ]
+    },
+    "en": {
+      "title": "Still Life with Jar, Cup, and Apples",
+      "summary": "Apples and vessels share a tabletop.",
+      "details": "Paul Cézanne created this work in ca. 1877. Compare the ellipse of the cup with the round apples.",
+      "categories": [
+        "Paul Cézanne · 1839–1906",
+        "Apples and vessels share a tabletop. Compare the ellipse of the cup with the round apples.",
+        "The Metropolitan Museum of Art dates this work to ca. 1877.",
+        "Oil on canvas.",
+        "Museum accession number 29.100.66."
+      ]
+    }
+  },
+  {
+    "id": "artwork_20",
+    "artist": "Paul Cézanne",
+    "originalTitle": "The Card Players",
+    "qrPayload": "QR-020",
+    "imageAsset": "assets/met-435868.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/435868",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP231550.jpg",
+    "credit": "Bequest of Stephen C. Clark, 1960",
+    "tr": {
+      "title": "Kart Oyuncuları",
+      "summary": "Oyuncular dikkatlerini ellerindeki kartlara vermiş.",
+      "details": "Paul Cézanne bu eseri 1890–92 tarihinde yaptı. Ellerin masanın çevresinde oluşturduğu düzeni takip et.",
+      "categories": [
+        "Paul Cézanne · 1839–1906",
+        "Oyuncular dikkatlerini ellerindeki kartlara vermiş. Ellerin masanın çevresinde oluşturduğu düzeni takip et.",
+        "Eserin tarihi 1890–92. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 61.101.1."
+      ]
+    },
+    "en": {
+      "title": "The Card Players",
+      "summary": "Players concentrate on their cards.",
+      "details": "Paul Cézanne created this work in 1890–92. Trace the pattern of hands around the table.",
+      "categories": [
+        "Paul Cézanne · 1839–1906",
+        "Players concentrate on their cards. Trace the pattern of hands around the table.",
+        "The Metropolitan Museum of Art dates this work to 1890–92.",
+        "Oil on canvas.",
+        "Museum accession number 61.101.1."
+      ]
+    }
+  },
+  {
+    "id": "artwork_21",
+    "artist": "Paul Cézanne",
+    "originalTitle": "Still Life with Apples and a Pot of Primroses",
+    "qrPayload": "QR-021",
+    "imageAsset": "assets/met-435882.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/435882",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DT47.jpg",
+    "credit": "Bequest of Sam A. Lewisohn, 1951",
+    "tr": {
+      "title": "Elmalar ve Çuha Çiçeği Saksısı",
+      "summary": "Meyvelerin yanında çiçekli bir saksı yer alıyor.",
+      "details": "Paul Cézanne bu eseri yaklaşık 1890 tarihinde yaptı. Masanın kenarını gözünle takip ederek eğimini incele.",
+      "categories": [
+        "Paul Cézanne · 1839–1906",
+        "Meyvelerin yanında çiçekli bir saksı yer alıyor. Masanın kenarını gözünle takip ederek eğimini incele.",
+        "Eserin tarihi yaklaşık 1890. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 51.112.1."
+      ]
+    },
+    "en": {
+      "title": "Still Life with Apples and a Pot of Primroses",
+      "summary": "A flowering plant sits beside the fruit.",
+      "details": "Paul Cézanne created this work in ca. 1890. Follow the edge of the table to see how it tilts.",
+      "categories": [
+        "Paul Cézanne · 1839–1906",
+        "A flowering plant sits beside the fruit. Follow the edge of the table to see how it tilts.",
+        "The Metropolitan Museum of Art dates this work to ca. 1890.",
+        "Oil on canvas.",
+        "Museum accession number 51.112.1."
+      ]
+    }
+  },
+  {
+    "id": "artwork_22",
+    "artist": "Georges de La Tour",
+    "originalTitle": "The Fortune-Teller",
+    "qrPayload": "QR-022",
+    "imageAsset": "assets/met-436838.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436838",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-14286-015.jpg",
+    "credit": "Rogers Fund, 1960",
+    "tr": {
+      "title": "Falcı",
+      "summary": "Genç bir adamın çevresinde birkaç kişi toplanmış.",
+      "details": "Georges de La Tour bu eseri muhtemelen 1630’lar tarihinde yaptı. Önce yüzlere ardından ellerin ne yaptığına bak.",
+      "categories": [
+        "Georges de La Tour · 1593–1652",
+        "Genç bir adamın çevresinde birkaç kişi toplanmış. Önce yüzlere ardından ellerin ne yaptığına bak.",
+        "Eserin tarihi muhtemelen 1630’lar. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 60.30."
+      ]
+    },
+    "en": {
+      "title": "The Fortune-Teller",
+      "summary": "Several people gather around a young man.",
+      "details": "Georges de La Tour created this work in probably 1630s. Look at the faces first, then see what the hands are doing.",
+      "categories": [
+        "Georges de La Tour · 1593–1652",
+        "Several people gather around a young man. Look at the faces first, then see what the hands are doing.",
+        "The Metropolitan Museum of Art dates this work to probably 1630s.",
+        "Oil on canvas.",
+        "Museum accession number 60.30."
+      ]
+    }
+  },
+  {
+    "id": "artwork_23",
+    "artist": "Jean Siméon Chardin",
+    "originalTitle": "The Silver Tureen",
+    "qrPayload": "QR-023",
+    "imageAsset": "assets/met-435887.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/435887",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP356136.jpg",
+    "credit": "Fletcher Fund, 1959",
+    "tr": {
+      "title": "Gümüş Çorbalık",
+      "summary": "Gümüş bir kap natürmortun merkezinde yer alıyor.",
+      "details": "Jean Siméon Chardin bu eseri yaklaşık 1728–30 tarihinde yaptı. Parlak yüzeydeki ışık lekelerini çevredeki nesnelerle karşılaştır.",
+      "categories": [
+        "Jean Siméon Chardin · 1699–1779",
+        "Gümüş bir kap natürmortun merkezinde yer alıyor. Parlak yüzeydeki ışık lekelerini çevredeki nesnelerle karşılaştır.",
+        "Eserin tarihi yaklaşık 1728–30. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 59.9."
+      ]
+    },
+    "en": {
+      "title": "The Silver Tureen",
+      "summary": "A silver vessel anchors the still life.",
+      "details": "Jean Siméon Chardin created this work in ca. 1728–30. Compare the highlights on the vessel with the objects around it.",
+      "categories": [
+        "Jean Siméon Chardin · 1699–1779",
+        "A silver vessel anchors the still life. Compare the highlights on the vessel with the objects around it.",
+        "The Metropolitan Museum of Art dates this work to ca. 1728–30.",
+        "Oil on canvas.",
+        "Museum accession number 59.9."
+      ]
+    }
+  },
+  {
+    "id": "artwork_24",
+    "artist": "Edgar Degas",
+    "originalTitle": "Woman Having Her Hair Combed",
+    "qrPayload": "QR-024",
+    "imageAsset": "assets/met-436173.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436173",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP253480.jpg",
+    "credit": "H. O. Havemeyer Collection, Bequest of Mrs. H. O. Havemeyer, 1929",
+    "tr": {
+      "title": "Saçları Taranan Kadın",
+      "summary": "Bir kadının uzun saçları taranıyor.",
+      "details": "Edgar Degas bu eseri yaklaşık 1886–88 tarihinde yaptı. Saçların yönüyle kolların hareketi arasındaki ilişkiyi izle.",
+      "categories": [
+        "Edgar Degas · 1834–1917",
+        "Bir kadının uzun saçları taranıyor. Saçların yönüyle kolların hareketi arasındaki ilişkiyi izle.",
+        "Eserin tarihi yaklaşık 1886–88. The Metropolitan Museum of Art koleksiyonu.",
+        "Açık yeşil kâğıt üzerine pastel.",
+        "Müze kayıt numarası 29.100.35."
+      ]
+    },
+    "en": {
+      "title": "Woman Having Her Hair Combed",
+      "summary": "A woman’s long hair is being combed.",
+      "details": "Edgar Degas created this work in ca. 1886–88. Follow the movement of the arms along the strands of hair.",
+      "categories": [
+        "Edgar Degas · 1834–1917",
+        "A woman’s long hair is being combed. Follow the movement of the arms along the strands of hair.",
+        "The Metropolitan Museum of Art dates this work to ca. 1886–88.",
+        "Pastel on light green wove paper, now discolored to warm gray, affixed to original pulpboard mount.",
+        "Museum accession number 29.100.35."
+      ]
+    }
+  },
+  {
+    "id": "artwork_25",
+    "artist": "Antoine Watteau",
+    "originalTitle": "Mezzetin",
+    "qrPayload": "QR-025",
+    "imageAsset": "assets/met-437926.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/437926",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP170811.jpg",
+    "credit": "Munsey Fund, 1934",
+    "tr": {
+      "title": "Mezzetin",
+      "summary": "Çizgili giysili bir müzisyen gitar çalıyor.",
+      "details": "Antoine Watteau bu eseri yaklaşık 1718–20 tarihinde yaptı. Yüzünün yönüyle ellerinin hareketini birlikte incele.",
+      "categories": [
+        "Antoine Watteau · 1684–1721",
+        "Çizgili giysili bir müzisyen gitar çalıyor. Yüzünün yönüyle ellerinin hareketini birlikte incele.",
+        "Eserin tarihi yaklaşık 1718–20. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 34.138."
+      ]
+    },
+    "en": {
+      "title": "Mezzetin",
+      "summary": "A musician in striped clothes plays guitar.",
+      "details": "Antoine Watteau created this work in ca. 1718–20. Compare the tilt of his face with the movement of his hands.",
+      "categories": [
+        "Antoine Watteau · 1684–1721",
+        "A musician in striped clothes plays guitar. Compare the tilt of his face with the movement of his hands.",
+        "The Metropolitan Museum of Art dates this work to ca. 1718–20.",
+        "Oil on canvas.",
+        "Museum accession number 34.138."
+      ]
+    }
+  },
+  {
+    "id": "artwork_26",
+    "artist": "Jules Bastien-Lepage",
+    "originalTitle": "Joan of Arc",
+    "qrPayload": "QR-026",
+    "imageAsset": "assets/met-435621.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/435621",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-14201-049.jpg",
+    "credit": "Gift of Erwin Davis, 1889",
+    "tr": {
+      "title": "Jeanne d’Arc",
+      "summary": "Genç bir kadın bahçede elini ileri uzatıyor.",
+      "details": "Jules Bastien-Lepage bu eseri 1879 tarihinde yaptı. Ağaçların arasında beliren soluk figürleri bul.",
+      "categories": [
+        "Jules Bastien-Lepage · 1848–1884",
+        "Genç bir kadın bahçede elini ileri uzatıyor. Ağaçların arasında beliren soluk figürleri bul.",
+        "Eserin tarihi 1879. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 89.21.1."
+      ]
+    },
+    "en": {
+      "title": "Joan of Arc",
+      "summary": "A young woman reaches out in a garden.",
+      "details": "Jules Bastien-Lepage created this work in 1879. Find the pale figures among the trees.",
+      "categories": [
+        "Jules Bastien-Lepage · 1848–1884",
+        "A young woman reaches out in a garden. Find the pale figures among the trees.",
+        "The Metropolitan Museum of Art dates this work to 1879.",
+        "Oil on canvas.",
+        "Museum accession number 89.21.1."
+      ]
+    }
+  },
+  {
+    "id": "artwork_27",
+    "artist": "Edouard Manet",
+    "originalTitle": "The Spanish Singer",
+    "qrPayload": "QR-027",
+    "imageAsset": "assets/met-436944.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436944",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/dp130799.jpg",
+    "credit": "Gift of William Church Osborn, 1949",
+    "tr": {
+      "title": "İspanyol Şarkıcı",
+      "summary": "Oturmuş bir müzisyen gitarıyla şarkı söylüyor.",
+      "details": "Edouard Manet bu eseri 1860 tarihinde yaptı. Gitarın gövdesinin koyu giysi üzerinde nasıl öne çıktığına bak.",
+      "categories": [
+        "Edouard Manet · 1832–1883",
+        "Oturmuş bir müzisyen gitarıyla şarkı söylüyor. Gitarın gövdesinin koyu giysi üzerinde nasıl öne çıktığına bak.",
+        "Eserin tarihi 1860. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 49.58.2."
+      ]
+    },
+    "en": {
+      "title": "The Spanish Singer",
+      "summary": "A seated musician sings with his guitar.",
+      "details": "Edouard Manet created this work in 1860. See how the guitar stands out against the dark clothing.",
+      "categories": [
+        "Edouard Manet · 1832–1883",
+        "A seated musician sings with his guitar. See how the guitar stands out against the dark clothing.",
+        "The Metropolitan Museum of Art dates this work to 1860.",
+        "Oil on canvas.",
+        "Museum accession number 49.58.2."
+      ]
+    }
+  },
+  {
+    "id": "artwork_28",
+    "artist": "Edouard Manet",
+    "originalTitle": "Boating",
+    "qrPayload": "QR-028",
+    "imageAsset": "assets/met-436947.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/436947",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-25466-001.jpg",
+    "credit": "H. O. Havemeyer Collection, Bequest of Mrs. H. O. Havemeyer, 1929",
+    "tr": {
+      "title": "Kayık Gezisi",
+      "summary": "İki kişi mavi su üzerindeki bir kayıkta görülüyor.",
+      "details": "Edouard Manet bu eseri 1874 tarihinde yaptı. Kayığın kenarının resmi nasıl çapraz böldüğünü takip et.",
+      "categories": [
+        "Edouard Manet · 1832–1883",
+        "İki kişi mavi su üzerindeki bir kayıkta görülüyor. Kayığın kenarının resmi nasıl çapraz böldüğünü takip et.",
+        "Eserin tarihi 1874. The Metropolitan Museum of Art koleksiyonu.",
+        "Tuval üzerine yağlıboya.",
+        "Müze kayıt numarası 29.100.115."
+      ]
+    },
+    "en": {
+      "title": "Boating",
+      "summary": "Two people sit in a boat on blue water.",
+      "details": "Edouard Manet created this work in 1874. Trace the diagonal formed by the edge of the boat.",
+      "categories": [
+        "Edouard Manet · 1832–1883",
+        "Two people sit in a boat on blue water. Trace the diagonal formed by the edge of the boat.",
+        "The Metropolitan Museum of Art dates this work to 1874.",
+        "Oil on canvas.",
+        "Museum accession number 29.100.115."
+      ]
+    }
+  },
+  {
+    "id": "artwork_29",
+    "artist": "Pieter Bruegel the Elder",
+    "originalTitle": "The Harvesters",
+    "qrPayload": "QR-029",
+    "imageAsset": "assets/met-435809.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/435809",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP119115.jpg",
+    "credit": "Rogers Fund, 1919",
+    "tr": {
+      "title": "Hasatçılar",
+      "summary": "Tarlada bazı işçiler çalışırken bazıları dinleniyor.",
+      "details": "Pieter Bruegel the Elder bu eseri 1565 tarihinde yaptı. Ön plandaki ağacın altından uzak ufka doğru bir yol bul.",
+      "categories": [
+        "Pieter Bruegel the Elder · 1525–1569",
+        "Tarlada bazı işçiler çalışırken bazıları dinleniyor. Ön plandaki ağacın altından uzak ufka doğru bir yol bul.",
+        "Eserin tarihi 1565. The Metropolitan Museum of Art koleksiyonu.",
+        "Meşe panel üzerine yağlıboya.",
+        "Müze kayıt numarası 19.164."
+      ]
+    },
+    "en": {
+      "title": "The Harvesters",
+      "summary": "Some harvesters work while others rest.",
+      "details": "Pieter Bruegel the Elder created this work in 1565. Find a path from the tree in the foreground to the distant horizon.",
+      "categories": [
+        "Pieter Bruegel the Elder · 1525–1569",
+        "Some harvesters work while others rest. Find a path from the tree in the foreground to the distant horizon.",
+        "The Metropolitan Museum of Art dates this work to 1565.",
+        "Oil on oak.",
+        "Museum accession number 19.164."
+      ]
+    }
+  },
+  {
+    "id": "artwork_30",
+    "artist": "Jan Brueghel the Elder",
+    "originalTitle": "A Woodland Road with Travelers",
+    "qrPayload": "QR-030",
+    "imageAsset": "assets/met-435810.jpg",
+    "source": "https://www.metmuseum.org/art/collection/search/435810",
+    "imageSource": "https://images.metmuseum.org/CRDImages/ep/web-large/DP-19631-001.jpg",
+    "credit": "Purchase, Fletcher, Rogers, Pfeiffer, Dodge, Harris Brisbane Dick, and Louis V. Bell Funds, and Joseph Pulitzer Bequest, 1974",
+    "tr": {
+      "title": "Yolcuların Bulunduğu Orman Yolu",
+      "summary": "Yolcular ağaçların arasından geçen bir yolda ilerliyor.",
+      "details": "Jan Brueghel the Elder bu eseri 1607 tarihinde yaptı. Yolun daraldığı noktaya bakarak derinlik hissini incele.",
+      "categories": [
+        "Jan Brueghel the Elder · 1568–1625",
+        "Yolcular ağaçların arasından geçen bir yolda ilerliyor. Yolun daraldığı noktaya bakarak derinlik hissini incele.",
+        "Eserin tarihi 1607. The Metropolitan Museum of Art koleksiyonu.",
+        "Ahşap üzerine yağlıboya.",
+        "Müze kayıt numarası 1974.293."
+      ]
+    },
+    "en": {
+      "title": "A Woodland Road with Travelers",
+      "summary": "Travellers follow a road through the woods.",
+      "details": "Jan Brueghel the Elder created this work in 1607. Look where the road narrows to see how depth is created.",
+      "categories": [
+        "Jan Brueghel the Elder · 1568–1625",
+        "Travellers follow a road through the woods. Look where the road narrows to see how depth is created.",
+        "The Metropolitan Museum of Art dates this work to 1607.",
+        "Oil on wood.",
+        "Museum accession number 1974.293."
+      ]
+    }
   }
 ]

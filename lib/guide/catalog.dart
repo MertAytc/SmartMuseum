@@ -65,7 +65,7 @@ class Collection {
         throw const FormatException('identifier');
       }
     }
-    if (ids.length != works.length) throw const FormatException('devices');
+    // Only works with physical beacons need a device entry.
   }
   static String deviceKey(Map r) =>
       '${r["protocol"]}:${r["identifier"]}'.toLowerCase();
@@ -86,7 +86,23 @@ class Signals {
   Signals(this.config);
   final readings = <String, ({int first, int last, int power})>{};
   final rejected = <String, int>{};
+  String? leader;
+  int leadStart = 0;
+  bool stableLeader(String? id) {
+    if (id == null) {
+      leader = null;
+      return false;
+    }
+    final sample = readings[id]!;
+    if (leader != id || sample.first > leadStart) {
+      leader = id;
+      leadStart = sample.last;
+    }
+    return sample.last - leadStart >= config['dwellMs'];
+  }
+
   void clear() {
+    leader = null;
     readings.clear();
     rejected.clear();
   }
@@ -99,7 +115,7 @@ class Signals {
 
   void add(String id, int power, int ms) {
     final prev = readings[id];
-    if (power <= config['threshold'] || power >= 0) {
+    if (power < config['threshold'] || power >= 0) {
       readings.remove(id);
       return;
     }
@@ -110,7 +126,9 @@ class Signals {
     readings[id] = (first: fresh ? ms : prev.first, last: ms, power: power);
   }
 
-  List<String> candidates(int now, [String? active]) {
+  List<String> candidates(int now, [String? active]) =>
+      rank(now, active: active);
+  List<String> rank(int now, {String? active, bool mature = true}) {
     readings.removeWhere((_, v) => now - v.last > config['gapMs']);
     rejected.removeWhere((_, t) => now - t > config['exitMs']);
     final sorted =
@@ -119,7 +137,9 @@ class Signals {
               (id) =>
                   id != active &&
                   !rejected.containsKey(id) &&
-                  readings[id]!.last - readings[id]!.first >= config['dwellMs'],
+                  (!mature ||
+                      readings[id]!.last - readings[id]!.first >=
+                          config['dwellMs']),
             )
             .toList()
           ..sort((a, b) => readings[b]!.power.compareTo(readings[a]!.power));

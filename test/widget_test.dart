@@ -6,7 +6,31 @@ import 'package:smartmuseum/guide/catalog.dart';
 import 'package:smartmuseum/guide/radio.dart';
 
 void main() {
+  showDevelopmentControls = true;
   TestWidgetsFlutterBinding.ensureInitialized();
+  test('Signals down to -100 dBm qualify and close signals are listed', () {
+    final signals = Signals({
+      'gapMs': 1600,
+      'exitMs': 2400,
+      'threshold': -100,
+      'margin': 6,
+      'dwellMs': 3000,
+    });
+    for (final ms in [0, 1000, 2000]) {
+      signals.add('a', -54, ms);
+      signals.add('b', -57, ms);
+      signals.add('c', -100, ms);
+      signals.add('too-far', -101, ms);
+    }
+    expect(signals.candidates(2999), isEmpty);
+    signals.add('a', -54, 3000);
+    signals.add('b', -57, 3000);
+    signals.add('c', -100, 3000);
+    expect(signals.candidates(3000), ['a', 'b']);
+    expect(signals.readings.containsKey('c'), isTrue);
+    signals.add('a', -50, 3100);
+    expect(signals.candidates(3100), ['a']);
+  });
   test('B01–05 time, ranking, expiry, rejection, reset', () {
     final s = Signals({
       'gapMs': 1600,
@@ -35,6 +59,23 @@ void main() {
     s.clear();
     expect(s.readings, isEmpty);
   });
+  test('New leader needs three seconds and a tie resets the timer', () {
+    final s = Signals({
+      'gapMs': 1600,
+      'exitMs': 2400,
+      'threshold': -100,
+      'margin': 6,
+      'dwellMs': 3000,
+    });
+    for (final ms in [0, 1000, 2000, 3000, 4000, 5000, 6000]) {
+      s.add('a', -60, ms);
+      s.add('b', ms == 2000 ? -59 : -50, ms);
+      final live = s.rank(ms, mature: false);
+      expect(s.stableLeader(live.length == 1 ? live.single : null), ms == 6000);
+    }
+    s.clear();
+    expect(s.leader, isNull);
+  });
   test('protocol and unknown packet', () {
     expect(
       packetIds({
@@ -46,6 +87,11 @@ void main() {
   });
   test('QR whitelist and full-title only', () async {
     final lib = await Collection.load();
+    expect(lib.works.length, 30);
+    expect(lib.config['devices'], hasLength(3));
+    for (final w in lib.works) {
+      expect(lib.qr(w.data['qrPayload']), same(w));
+    }
     expect(lib.qr('https://example.com'), isNull);
     expect(lib.qr('QR-002')!.matches('Vincent', 'tr', exact: true), false);
     expect(
@@ -81,11 +127,14 @@ void main() {
         await tap('Tek eser');
         await tester.pump(const Duration(milliseconds: 3500));
         await tester.pump();
-        expect(find.text('Evet'), findsOneWidget);
-        await tester.pump(const Duration(seconds: 6));
+        expect(find.text('Evet, aç'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        expect(find.text('Evet, aç'), findsNothing);
         await tap('1 öneri');
-        await tap('Evet');
+        await tap('Evet, aç');
       } else {
+        await tap('Listeden seç');
         await tester.enterText(find.byType(TextField), 'vincent');
         await tester.pumpAndSettle();
         expect(find.text('Üç Kadın'), findsNothing);
@@ -141,6 +190,41 @@ void main() {
     await tap('Ask AI');
     await tap('Who created this artwork?');
     expect(find.textContaining('Local summary'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets('Dark collection, change language and reading depth', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 760);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({'lang': 'en', 'darkTheme': true});
+    await tester.pumpWidget(const SmartMuseumApp());
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+    });
+    await tester.pumpAndSettle();
+    Future<void> tap(String label) async {
+      final f = find.text(label).first;
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    await tap('DESIGN A');
+    expect(
+      Theme.of(tester.element(find.text('Scan QR code'))).brightness,
+      Brightness.dark,
+    );
+    await tap('Select from list');
+    await tap('Shoes');
+    await tap('Learn more');
+    await tap('EN');
+    await tap('Türkçe');
+    await tap('Orta');
+    await tap('Kısa');
+    expect(find.text('Daha fazla'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

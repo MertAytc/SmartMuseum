@@ -134,7 +134,7 @@ extension _BeaconDebug on _Visit {
             padding: const EdgeInsets.all(16),
             children: [
               heading(
-                '${live.length}/${lib.works.length}  ${t("aktif", "live")}',
+                '${live.length}/${config['devices'].length}  ${t("aktif", "live")}',
                 24,
               ),
               Text(scanMessage),
@@ -208,8 +208,9 @@ extension _BeaconDebug on _Visit {
                   ),
                   OutlinedButton(
                     onPressed: () {
-                      if (scenario == _Visit.manual)
+                      if (scenario == _Visit.manual) {
                         powers.updateAll((_, _) => -85);
+                      }
                       reset();
                       refresh();
                     },
@@ -229,8 +230,8 @@ extension _BeaconDebug on _Visit {
                 ),
               ),
               Text(
-                '${t("Eşik", "Threshold")} > ${config["threshold"]} dBm    '
-                '${t("Liste farkı", "List gap")} < ${config["margin"]} dB',
+                '${t("Eşik", "Threshold")} ≥ ${config["threshold"]} dBm    '
+                '${t("Yakın sinyal farkı", "Close signal gap")} < ${config["margin"]} dB',
               ),
               gap,
               for (final device in config['devices']) card(device),

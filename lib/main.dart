@@ -20,14 +20,17 @@ part 'guide/visit.dart';
 part 'guide/beacon_debug.dart';
 part 'guide/input.dart';
 part 'guide/story.dart';
+part 'guide/museum_design.dart';
 
 void main() => runApp(const SmartMuseumApp());
 const ink = Color(0xff102b35),
-    green = Color(0xff006b62),
+    green = Color(0xff005c39),
     paper = Color(0xfffaf8f2),
-    gold = Color(0xfff2c78c);
+    gold = Color(0xff8cddbb);
 const demo = kDebugMode || bool.fromEnvironment('DEMO');
-const gap = SizedBox(height: 14);
+// Geçici geliştirme arayüzü. Normal kullanımda kapalıdır.
+bool showDevelopmentControls = false;
+const gap = SizedBox(height: 16);
 typedef Translate = String Function(String, String);
 Widget heading(String text, [double size = 29]) => Text(
   text,
@@ -70,6 +73,7 @@ class _App extends State<SmartMuseumApp> {
   late SharedPreferences prefs;
   late Collection library;
   String lang = 'tr';
+  bool dark = false;
   bool ready = false, failed = false, first = true;
   String t(String a, String b) => lang == 'tr' ? a : b;
   @override
@@ -82,6 +86,7 @@ class _App extends State<SmartMuseumApp> {
     try {
       prefs = await SharedPreferences.getInstance();
       lang = prefs.getString('lang') ?? 'tr';
+      dark = prefs.getBool('darkTheme') ?? false;
       first = !prefs.containsKey('lang');
       library = await Collection.load();
       ready = true;
@@ -99,6 +104,11 @@ class _App extends State<SmartMuseumApp> {
     });
   }
 
+  void setDark(bool value) {
+    prefs.setBool('darkTheme', value);
+    setState(() => dark = value);
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'SmartMuseum',
@@ -106,45 +116,9 @@ class _App extends State<SmartMuseumApp> {
     locale: Locale(lang),
     localizationsDelegates: GlobalMaterialLocalizations.delegates,
     supportedLocales: const [Locale('tr'), Locale('en')],
-    theme: ThemeData(
-      dividerColor: const Color(0xffd4e0dc),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xffb8ccc5)),
-          minimumSize: const Size(48, 48),
-        ),
-      ),
-      textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-      ),
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: green,
-        primary: green,
-        onSurface: ink,
-        surface: paper,
-      ),
-      scaffoldBackgroundColor: paper,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: paper,
-        foregroundColor: ink,
-        centerTitle: false,
-      ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: const Size(48, 50)),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white,
-        enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Color(0xffd6ded9)),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: green, width: 2),
-          borderRadius: BorderRadius.circular(16),
-        ),
-      ),
-    ),
+    theme: museumTheme(false),
+    darkTheme: museumTheme(true),
+    themeMode: dark ? ThemeMode.dark : ThemeMode.light,
     home: Builder(
       builder: (ctx) => Scaffold(
         body: SafeArea(
@@ -156,6 +130,7 @@ class _App extends State<SmartMuseumApp> {
                 : ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 620),
                     child: ListView(
+                      scrollCacheExtent: const ScrollCacheExtent.pixels(1200),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
                         vertical: 14,
@@ -163,29 +138,23 @@ class _App extends State<SmartMuseumApp> {
                       children: [
                         Row(
                           children: [
-                            const Icon(
-                              Icons.account_balance_outlined,
-                              color: green,
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(child: heading('SmartMuseum', 22)),
-                            if (!first)
-                              OutlinedButton.icon(
-                                onPressed: () => language(t('en', 'tr')),
-                                icon: const Icon(Icons.language, size: 18),
-                                label: Text(t('EN', 'TR')),
+                            const Expanded(child: _MuseumBrand()),
+                            if (!first) _languageMenu(this),
+                            IconButton(
+                              tooltip: t('Temayı değiştir', 'Switch theme'),
+                              onPressed: () => setDark(!dark),
+                              icon: Icon(
+                                dark
+                                    ? Icons.light_mode_outlined
+                                    : Icons.dark_mode_outlined,
                               ),
+                            ),
                           ],
                         ),
                         gap,
-                        galleryBanner(
-                          first
-                              ? 'SmartMuseum'
-                              : t(
-                                  'Nasıl keşfetmek istersin?',
-                                  'How would you like to explore?',
-                                ),
-                          first ? 300 : 212,
+                        const _Exhibit(
+                          'assets/met-437853.jpg',
+                          landscape: true,
                         ),
                         const SizedBox(height: 24),
                         if (first) ...[
@@ -203,10 +172,18 @@ class _App extends State<SmartMuseumApp> {
                               ),
                             ),
                         ] else ...[
+                          heading(
+                            t(
+                              'Nasıl keşfetmek istersin?',
+                              'How would you like to explore?',
+                            ),
+                            28,
+                          ),
+                          gap,
                           for (final b in [false, true]) mode(ctx, b),
                           Row(
                             children: [
-                              const Icon(Icons.qr_code_2, color: green),
+                              Icon(Icons.qr_code_2, color: museumAccent(ctx)),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
@@ -214,10 +191,7 @@ class _App extends State<SmartMuseumApp> {
                                     'Her iki rehberde QR ile açabilir, dinleyebilir ve soru sorabilirsin.',
                                     'Both guides include QR access, narration and questions.',
                                   ),
-                                  style: const TextStyle(
-                                    height: 1.45,
-                                    color: Color(0xff40595d),
-                                  ),
+                                  style: const TextStyle(height: 1.45),
                                 ),
                               ),
                             ],
@@ -232,13 +206,17 @@ class _App extends State<SmartMuseumApp> {
     ),
   );
   Widget mode(BuildContext ctx, bool b) {
-    final accent = b ? gold : green;
-    final fg = b ? Colors.white : ink;
+    final accent = museumAccent(ctx);
+    final fg = Theme.of(ctx).colorScheme.onSurface;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Material(
-        color: b ? ink : const Color(0xffe2eee7),
-        borderRadius: BorderRadius.circular(20),
+        color: museumPanel(ctx),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: accent.withValues(alpha: .4)),
+        ),
+
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => Navigator.push(
@@ -252,7 +230,10 @@ class _App extends State<SmartMuseumApp> {
               children: [
                 Row(
                   children: [
-                    Icon(b ? Icons.sensors : Icons.mic_none, color: accent),
+                    Icon(
+                      b ? Icons.sensors : Icons.touch_app_outlined,
+                      color: accent,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -284,8 +265,8 @@ class _App extends State<SmartMuseumApp> {
                 Text(
                   b
                       ? t(
-                          'Bluetooth ile yakındaki eserleri keşfet. Hangi öneriyi açacağına sen karar ver.',
-                          'Explore nearby art with Bluetooth. You choose which suggestion to open.',
+                          'Bluetooth ile yakınındaki eserleri keşfet.',
+                          'Discover nearby art with Bluetooth.',
                         )
                       : t(
                           'Eser adını söyle, sanatçı ara veya koleksiyona göz at.',
@@ -301,41 +282,3 @@ class _App extends State<SmartMuseumApp> {
     );
   }
 }
-
-Widget galleryBanner(String title, double height) => ClipRRect(
-  borderRadius: BorderRadius.circular(22),
-  child: Stack(
-    children: [
-      Positioned.fill(
-        child: Image.asset(
-          'assets/hero.png',
-          fit: BoxFit.cover,
-          cacheWidth: 1050,
-          excludeFromSemantics: true,
-        ),
-      ),
-      Container(
-        constraints: BoxConstraints(minHeight: height),
-        alignment: Alignment.bottomLeft,
-        padding: const EdgeInsets.fromLTRB(20, 48, 32, 20),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.transparent, Color(0x40102b35), Color(0xfa091f27)],
-          ),
-        ),
-        child: Text(
-          title,
-          style: const TextStyle(
-            fontFamily: 'serif',
-            fontSize: 31,
-            height: 1.12,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
-        ),
-      ),
-    ],
-  ),
-);

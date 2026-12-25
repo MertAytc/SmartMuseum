@@ -34,8 +34,12 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   );
   final samples = <String, _SignalHistory>{};
   bool debugging = false;
+  late bool autoOpen = app.prefs.getBool('autoOpen') ?? false;
   static const manual = 4;
-  late final powers = {for (final work in lib.works) work.id: -85};
+  late final powers = {
+    for (final device in lib.config['devices'])
+      device['artworkId'] as String: -85,
+  };
 
   void openManual() {
     if (scenario != manual || paused) scan(sim: manual);
@@ -53,12 +57,26 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
       rejected = false;
   int until = 0, scenario = 0, session = 0;
   Work? current;
+  int detailLevel = 0;
   int? category;
   final search = TextEditingController(), question = TextEditingController();
   final messages = <Map<String, String>>[];
   late double scale = app.prefs.getDouble('size$key') ?? 1,
       rate = app.prefs.getDouble('speed$key') ?? .5;
   final voice = Speaker();
+  String? previousLanguage;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    Localizations.localeOf(context);
+    if (previousLanguage != null && previousLanguage != lang) {
+      voice.stop();
+      session++;
+      busy = false;
+    }
+    previousLanguage = lang;
+  }
+
   void refresh() {
     if (mounted) setState(() {});
   }
@@ -91,26 +109,57 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
         if (scenario == 2) emit(lib.works[0].id, -56);
       }
     }
-    final ids = signals.candidates(now, current?.id)..sort();
     final ranked = signals.candidates(now);
-    if (!debugging &&
+    final canOpen =
+        autoOpen &&
+        !debugging &&
         !switching &&
+        !background &&
+        voice.text.isEmpty &&
         !voice.playing &&
         !chat &&
-        ranked.length == 1 &&
-        ranked.single != current?.id) {
-      final work = lib.works.firstWhere((w) => w.id == ranked.single);
-      choose(work);
+        !busy &&
+        (!browsing || current != null) &&
+        ModalRoute.of(context)?.isCurrent == true;
+    final next = canOpen && ranked.length == 1 && ranked.single != current?.id
+        ? ranked.single
+        : null;
+    final live = signals.rank(now, mature: false);
+    final stable = signals.stableLeader(
+      canOpen &&
+              current != null &&
+              live.length == 1 &&
+              live.single != current?.id
+          ? live.single
+          : null,
+    );
+    if (next != null &&
+        live.length == 1 &&
+        live.single == next &&
+        (current == null || stable)) {
+      choose(lib.works.firstWhere((w) => w.id == next));
+      return;
+    }
+    final ids = ranked.where((id) => id != current?.id).toList();
+    if (current != null &&
+        ranked.contains(current?.id) &&
+        selectedGroup != null &&
+        setEquals(selectedGroup, ranked.toSet())) {
+      ids.clear();
     }
     if (!listEquals(ids, nearby)) {
-      if (nearby.isEmpty) {
+      if (ids.length == 1) {
         until = now + 5000;
         collapsed = false;
       }
       nearby = ids;
       refresh();
     }
-    if (ids.isNotEmpty && !collapsed && now >= until) {
+    if (ids.length > 1 && collapsed && current == null) {
+      collapsed = false;
+      refresh();
+    }
+    if (ids.length == 1 && !collapsed && now >= until) {
       collapsed = true;
       refresh();
     }
@@ -119,6 +168,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   void reset() {
     samples.clear();
     signals.clear();
+    selectedGroup = null;
     nearby = [];
     collapsed = false;
     rejected = false;
@@ -244,6 +294,8 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
       question.clear();
       busy = false;
       current = work;
+      selectedGroup = null;
+      detailLevel = 0;
       expanded = false;
       chat = false;
       rejected = false;
@@ -264,23 +316,51 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
     } else if (current != null) {
       if (widget.b) signals.reject([current!.id], now);
       choose(null);
+    } else if (browsing) {
+      setState(() {
+        browsing = false;
+        search.clear();
+      });
     } else {
       Navigator.pop(context);
     }
   }
 
-  Widget tile(Work w) => Card(
-    color: Colors.white,
+  Set<String>? selectedGroup;
+  Future<void> selectNearby(Work work) async {
+    final group = signals.candidates(now).toSet();
+    await choose(work);
+    if (!mounted || current != work) return;
+    selectedGroup = group;
+    signals.stableLeader(null);
+    tick();
+    refresh();
+  }
+
+  Future<void> reviewArtwork(Work work) async {
+    final confirmed = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => _ArtworkReview(work, t, app)),
+    );
+    if (mounted && confirmed == true) await choose(work);
+  }
+
+  Widget tile(Work w, {bool fromSuggestion = false}) => Card(
+    color: museumPanel(context),
     elevation: 0,
     margin: const EdgeInsets.only(bottom: 10),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
-      onTap: () => choose(w),
+      onTap: () => fromSuggestion ? selectNearby(w) : choose(w),
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: Row(
           children: [
-            picture(w, height: 104, width: 88),
+            picture(
+              w,
+              height: fromSuggestion ? 64 : 96,
+              width: fromSuggestion ? 52 : 80,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -288,63 +368,114 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
                 children: [
                   Text(
                     '0${lib.works.indexOf(w) + 1}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: green,
+                      color: museumAccent(context),
                       letterSpacing: 2,
                       fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 4),
-                  heading(w.title(lang), 21),
+                  heading(w.title(lang), fromSuggestion ? 17 : 20),
                   const SizedBox(height: 4),
-                  Text(
-                    w.artist,
-                    style: const TextStyle(color: Color(0xff456066)),
-                  ),
+                  Text(w.artist, style: Theme.of(context).textTheme.bodyMedium),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios_rounded, color: green, size: 16),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: museumAccent(context),
+              size: 16,
+            ),
           ],
         ),
       ),
     ),
   );
+  bool browsing = false;
+
   Widget catalog() {
     final found = lib.works.where((w) => w.matches(search.text, lang));
     return ListView(
+      key: ValueKey(browsing),
       padding: const EdgeInsets.all(20),
       children: [
-        heading(t('Koleksiyon', 'Collection'), 34),
-        gap,
-        TextField(
-          controller: search,
-          onChanged: (_) => refresh(),
-          decoration: InputDecoration(
-            hintText: t('Eser veya sanatçı ara', 'Search artwork or artist'),
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: search.text.isEmpty
-                ? null
-                : IconButton(
-                    onPressed: () {
-                      search.clear();
-                      refresh();
-                    },
-                    icon: const Icon(Icons.clear),
-                    tooltip: t('Temizle', 'Clear'),
-                  ),
-          ),
-        ),
-        gap,
-        if (found.isEmpty)
+        if (!browsing) ...[
+          heading(t('Eser seç', 'Choose an artwork'), 32),
+          gap,
           Text(
-            t(
-              'Eser bulunamadı. Aramayı temizleyin.',
-              'No matches. Clear the search.',
+            t('Nasıl keşfetmek istersin?', 'How would you like to explore?'),
+          ),
+          gap,
+          const _Exhibit('assets/met-436535.jpg', landscape: true),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: qr,
+            icon: const Icon(Icons.qr_code_scanner),
+            label: Text(t('QR kodu tara', 'Scan QR code')),
+          ),
+          gap,
+          OutlinedButton.icon(
+            onPressed: microphone,
+            icon: const Icon(Icons.mic_none),
+            label: Text(t('Bas ve konuş', 'Press to speak')),
+          ),
+          gap,
+          OutlinedButton.icon(
+            onPressed: () => setState(() => browsing = true),
+            icon: const Icon(Icons.format_list_bulleted),
+            label: Text(t('Listeden seç', 'Select from list')),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.info_outline, color: museumAccent(context), size: 18),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  t(
+                    'Mikrofon yalnızca dokunduğunda açılır.',
+                    'The microphone starts only when you tap.',
+                  ),
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+        ] else ...[
+          heading(t('Koleksiyon', 'Collection'), 28),
+          Text(t('${found.length} eser', '${found.length} artworks')),
+          gap,
+          TextField(
+            controller: search,
+            onChanged: (_) => refresh(),
+            decoration: InputDecoration(
+              hintText: t('Eser veya sanatçı ara', 'Search artwork or artist'),
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: search.text.isEmpty
+                  ? null
+                  : IconButton(
+                      onPressed: () {
+                        search.clear();
+                        refresh();
+                      },
+                      icon: const Icon(Icons.clear),
+                      tooltip: t('Temizle', 'Clear'),
+                    ),
             ),
           ),
-        ...found.map(tile),
+          gap,
+          if (found.isEmpty)
+            Text(
+              t(
+                'Eser bulunamadı. Aramayı temizleyin.',
+                'No matches. Clear the search.',
+              ),
+            ),
+          ...found.map(tile),
+        ],
       ],
     );
   }
@@ -382,54 +513,43 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        Center(
-          child: Container(
-            width: 174,
-            height: 174,
-            decoration: const BoxDecoration(
-              color: Color(0xffe6efea),
-              shape: BoxShape.circle,
-            ),
-            padding: const EdgeInsets.all(18),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xff91b9ac)),
+        heading(t('Yakındaki eserler', 'Nearby artworks'), 30), gap,
+        const _Exhibit('assets/met-435809.jpg', landscape: true),
+        const SizedBox(height: 24),
+        Semantics(
+          liveRegion: true,
+          child: Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: museumAccent(context).withValues(alpha: .12),
+                child: Icon(
+                  paused ? Icons.pause : Icons.sensors,
+                  color: museumAccent(context),
+                ),
               ),
-              child: Center(
-                child: CircleAvatar(
-                  radius: 48,
-                  backgroundColor: ink,
-                  child: Icon(
-                    paused ? Icons.pause_rounded : Icons.sensors_rounded,
-                    size: 54,
-                    color: gold,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  msg,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
         gap,
-        Center(child: heading(t('Yakındaki eserler', 'Nearby artworks'))),
-        gap,
-        Text(
-          msg,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 16,
-            height: 1.45,
-            color: Color(0xff40595d),
-          ),
-        ),
-        gap,
+        if (status == RadioStatus.starting && !showDevelopmentControls)
+          const LinearProgressIndicator(),
         if (status == RadioStatus.on || scenario > 0)
           Text(
             t(
-              'Bir esere yaklaş. Öneriyi açmak sana kalmış.',
-              'Approach an artwork. You decide what to open.',
+              'Bir eserin yanında 3 saniye bekle. Birden fazla eşleşme varsa listeden seç.',
+              'Stay near a work for 3 seconds. If several match, choose from the list.',
             ),
-            textAlign: TextAlign.center,
+            style: const TextStyle(height: 1.5),
           ),
         if ([RadioStatus.denied, RadioStatus.off].contains(status))
           TextButton(
@@ -445,7 +565,8 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
             onPressed: () => scan(),
             child: Text(t('Gerçek taramayı dene', 'Retry live scan')),
           ),
-        if (demo) ...[
+        // Geliştirme ve sinyal simülasyonu kontrolleri geçici olarak gizli.
+        if (demo && showDevelopmentControls) ...[
           gap,
           const Divider(),
           Text(
@@ -481,7 +602,9 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   }
 
   Widget suggestion() {
-    final works = lib.works.where((w) => nearby.contains(w.id)).toList();
+    final works = nearby
+        .map((id) => lib.works.firstWhere((w) => w.id == id))
+        .toList();
     if (collapsed) {
       return FilledButton.icon(
         onPressed: () {
@@ -494,7 +617,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
       );
     }
     return Card(
-      color: const Color(0xffe0f2ea),
+      color: Theme.of(context).colorScheme.secondaryContainer,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(context).height * .42,
@@ -525,12 +648,18 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
                   ],
                 ),
                 FilledButton(
-                  onPressed: () => choose(works.first),
-                  child: Text(t('Evet', 'Yes')),
+                  onPressed: () => selectNearby(works.first),
+                  child: Text(t('Evet, aç', 'Yes, open')),
                 ),
               ] else ...[
-                Text(t('Yakındaki eserlerden seç', 'Choose a nearby work')),
-                ...works.map(tile),
+                Text(
+                  t('Yakındaki eserlerden seç', 'Choose a nearby work'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+                ...works.map((w) => tile(w, fromSuggestion: true)),
               ],
               TextButton(
                 onPressed: () {
@@ -540,7 +669,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
                 },
                 child: Text(
                   works.length == 1
-                      ? t('Hayır', 'No')
+                      ? t('Hayır, kapat', 'No, dismiss')
                       : t('Hiçbiri', 'None of these'),
                 ),
               ),
@@ -565,6 +694,37 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 heading(t('Ayarlar', 'Settings')),
+                if (widget.b)
+                  SwitchListTile(
+                    title: Text(
+                      t(
+                        'Tek eşleşmeyi otomatik aç',
+                        'Auto-open a single match',
+                      ),
+                    ),
+                    subtitle: Text(
+                      t(
+                        'Dinlerken geçiş için onay istenir.',
+                        'You’ll be asked before switching during audio.',
+                      ),
+                    ),
+                    value: autoOpen,
+                    onChanged: (v) {
+                      autoOpen = v;
+                      app.prefs.setBool('autoOpen', v);
+                      update(() {});
+                      refresh();
+                    },
+                  ),
+                SwitchListTile(
+                  title: Text(t('Koyu tema', 'Dark theme')),
+                  value: app.dark,
+                  onChanged: (v) {
+                    app.setDark(v);
+                    update(() {});
+                    refresh();
+                  },
+                ),
                 gap,
                 Wrap(
                   spacing: 8,
@@ -609,7 +769,10 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
                     update(() {});
                   },
                 ),
-                if (widget.b && demo && current != null) ...[
+                if (widget.b &&
+                    demo &&
+                    showDevelopmentControls &&
+                    current != null) ...[
                   Text(t('Sinyal simülasyonu', 'Signal simulation')),
                   Wrap(
                     children: [
@@ -646,26 +809,36 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     if (demo && debugging) return beaconDebug();
     final media = MediaQuery.of(context);
+    final manualAccess =
+        !widget.b ||
+        current != null ||
+        browsing ||
+        [RadioStatus.denied, RadioStatus.off].contains(status);
     return MediaQuery(
       data: media.copyWith(
         textScaler: TextScaler.linear(media.textScaler.scale(16) / 16 * scale),
       ),
       child: PopScope(
-        canPop: current == null,
+        canPop: current == null && !browsing,
         onPopInvokedWithResult: (ok, _) {
           if (!ok) back();
         },
         child: Scaffold(
           appBar: AppBar(
             leading: BackButton(onPressed: back),
-            title: Text(
-              chat
-                  ? current!.title(lang)
-                  : 'Design $key${scenario > 0 ? " · DEMO" : ""}',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-            ),
+            title: chat
+                ? Text(
+                    current!.title(lang),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                : const _MuseumBrand(),
             actions: [
-              if (demo && widget.b && current == null)
+              _languageMenu(app),
+              if (demo &&
+                  showDevelopmentControls &&
+                  widget.b &&
+                  current == null)
                 IconButton(
                   tooltip: 'Beacon Debug',
                   icon: const Icon(Icons.bug_report_outlined),
@@ -699,7 +872,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
                         children: [
                           Expanded(
                             child: current == null
-                                ? (widget.b ? radar() : catalog())
+                                ? (widget.b && !browsing ? radar() : catalog())
                                 : chat
                                 ? conversation()
                                 : story(current!),
@@ -727,46 +900,83 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
                                 ),
                               ],
                             ),
-                          if (!chat)
-                            Wrap(
-                              alignment: WrapAlignment.center,
-                              children: [
-                                if (!widget.b || current != null)
-                                  FilledButton.icon(
-                                    onPressed: microphone,
-                                    icon: const Icon(Icons.mic),
-                                    label: Text(
-                                      current == null
-                                          ? t('Eser adını söyle', 'Speak title')
-                                          : t('Sesli komut', 'Voice command'),
-                                    ),
+                          if ((!browsing || current != null) &&
+                              nearby.isNotEmpty &&
+                              !(nearby.length == 1 &&
+                                  nearby.first == current?.id) &&
+                              !chat)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
+                              child: Semantics(
+                                liveRegion: true,
+                                child: suggestion(),
+                              ),
+                            ),
+                          if (!chat &&
+                              (current != null || widget.b || browsing))
+                            DecoratedBox(
+                              decoration: BoxDecoration(
+                                border: Border(
+                                  top: BorderSide(
+                                    color: Theme.of(context).dividerColor,
                                   ),
-                                TextButton.icon(
-                                  onPressed: qr,
-                                  icon: const Icon(Icons.qr_code_scanner),
-                                  label: Text(t('QR Tara', 'Scan QR')),
                                 ),
-                                if (rejected)
-                                  TextButton(
-                                    onPressed: () {
-                                      reset();
-                                      refresh();
-                                    },
-                                    child: Text(t('Tekrar dene', 'Retry')),
-                                  ),
-                              ],
+                              ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: Wrap(
+                                  alignment: WrapAlignment.spaceEvenly,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: [
+                                    if (manualAccess &&
+                                        widget.b &&
+                                        current == null &&
+                                        !browsing)
+                                      TextButton.icon(
+                                        onPressed: () =>
+                                            setState(() => browsing = true),
+                                        icon: const Icon(Icons.list),
+                                        label: Text(t("Liste", "List")),
+                                      ),
+                                    if (manualAccess)
+                                      TextButton.icon(
+                                        onPressed: microphone,
+                                        icon: const Icon(Icons.mic_none),
+                                        label: Text(
+                                          current == null
+                                              ? t(
+                                                  'Eser adını söyle',
+                                                  'Speak title',
+                                                )
+                                              : t(
+                                                  'Sesli komut',
+                                                  'Voice command',
+                                                ),
+                                        ),
+                                      ),
+                                    TextButton.icon(
+                                      onPressed: qr,
+                                      icon: const Icon(Icons.qr_code_scanner),
+                                      label: Text(t('QR Tara', 'Scan QR')),
+                                    ),
+                                    if (rejected)
+                                      TextButton(
+                                        onPressed: () {
+                                          reset();
+                                          refresh();
+                                        },
+                                        child: Text(t('Tekrar dene', 'Retry')),
+                                      ),
+                                  ],
+                                ),
+                              ),
                             ),
                           const SizedBox(height: 8),
                         ],
                       ),
                     ),
-                    if (nearby.isNotEmpty)
-                      Positioned(
-                        right: 12,
-                        left: collapsed ? null : 12,
-                        top: 4,
-                        child: suggestion(),
-                      ),
                   ],
                 ),
               ),

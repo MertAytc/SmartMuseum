@@ -8,6 +8,11 @@ extension _Story on _Visit {
   );
   Widget story(Work w) {
     final d = w.data[lang];
+    final storyText = [
+      d['summary'],
+      if (expanded) d['details'],
+      if (expanded && detailLevel == 2) ...d['categories'],
+    ].join('\n\n');
     final labels = [
       t('Sanatçı', 'Artist information'),
       t('Eserin hikâyesi', 'Story behind the artwork'),
@@ -17,10 +22,10 @@ extension _Story on _Visit {
     ];
     return ListView(
       key: ValueKey(w.id),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
       children: [
         Semantics(
-          label: w.title(lang),
+          label: '${w.title(lang)}. ${t('Görseli büyüt', 'Enlarge image')}',
           button: true,
           child: InkWell(
             onTap: () => showDialog<void>(
@@ -52,20 +57,7 @@ extension _Story on _Visit {
             ),
             child: Stack(
               children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: ink,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: picture(
-                    w,
-                    height: 250,
-                    width: null,
-                    fit: BoxFit.contain,
-                  ),
-                ),
+                _Exhibit(w.image),
                 const Positioned(
                   right: 12,
                   bottom: 12,
@@ -81,18 +73,60 @@ extension _Story on _Visit {
         ),
         gap,
         heading(w.title(lang)),
+        const SizedBox(height: 6),
         Text(
           w.artist,
-          style: const TextStyle(color: green, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: museumAccent(context),
+            fontWeight: FontWeight.bold,
+          ),
         ),
         gap,
-        Text(d['summary'], style: const TextStyle(fontSize: 17, height: 1.45)),
+        if (expanded)
+          Wrap(
+            spacing: 8,
+            children: [
+              for (var i = 0; i < 3; i++)
+                ChoiceChip(
+                  label: Text(
+                    [
+                      t('Kısa', 'Short'),
+                      t('Orta', 'Medium'),
+                      t('Uzun', 'Long'),
+                    ][i],
+                  ),
+                  selected: detailLevel == i,
+                  onSelected: (_) {
+                    voice.stop();
+                    detailLevel = i;
+                    expanded = i > 0;
+                    category = null;
+                    refresh();
+                  },
+                ),
+            ],
+          ),
+        gap,
+        Text(d['summary'], style: const TextStyle(fontSize: 18, height: 1.55)),
+        if (expanded) ...[
+          const SizedBox(height: 8),
+          Text(d['details'], style: const TextStyle(fontSize: 17, height: 1.5)),
+        ],
+        gap,
         Wrap(
+          spacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            listen(d['summary']),
+            FilledButton.icon(
+              onPressed: () => say(storyText),
+              icon: const Icon(Icons.headphones),
+              label: Text(t('Dinle', 'Listen')),
+            ),
             TextButton.icon(
               onPressed: () {
+                voice.stop();
                 expanded = !expanded;
+                detailLevel = expanded ? 2 : 0;
                 refresh();
               },
               icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
@@ -104,7 +138,8 @@ extension _Story on _Visit {
             ),
           ],
         ),
-        FilledButton.icon(
+        gap,
+        OutlinedButton.icon(
           onPressed: () {
             voice.pause();
             chat = true;
@@ -115,28 +150,27 @@ extension _Story on _Visit {
         ),
         if (expanded) ...[
           gap,
-          Text(
-            d['details'],
-            style: const TextStyle(fontSize: 16, height: 1.55),
-          ),
-          gap,
-          for (int i = 0; i < 5; i++)
-            ExpansionTile(
-              key: ValueKey('$i-${category == i}'),
-              initiallyExpanded: category == i,
-              leading: Icon(
-                const [
-                  Icons.person_outline,
-                  Icons.auto_stories_outlined,
-                  Icons.history,
-                  Icons.palette_outlined,
-                  Icons.lightbulb_outline,
-                ][i],
-                color: green,
+          if (detailLevel == 2)
+            for (int i = 0; i < 5; i++)
+              ExpansionTile(
+                key: ValueKey('$i-${category == i}'),
+                initiallyExpanded: category == i,
+                leading: Icon(
+                  const [
+                    Icons.person_outline,
+                    Icons.auto_stories_outlined,
+                    Icons.history,
+                    Icons.palette_outlined,
+                    Icons.lightbulb_outline,
+                  ][i],
+                  color: museumAccent(context),
+                ),
+                title: Text(labels[i]),
+                children: [
+                  Text(d['categories'][i]),
+                  listen(d['categories'][i]),
+                ],
               ),
-              title: Text(labels[i]),
-              children: [Text(d['categories'][i]), listen(d['categories'][i])],
-            ),
         ],
         TextButton(
           onPressed: qr,
@@ -214,11 +248,14 @@ extension _Story on _Visit {
           reverse: true,
           padding: const EdgeInsets.all(16),
           children: [
-            if (busy) const LinearProgressIndicator(),
+            if (busy)
+              LinearProgressIndicator(
+                semanticsLabel: t('Yanıt hazırlanıyor', 'Preparing answer'),
+              ),
             for (final m in messages.reversed)
               Card(
                 color: m['role'] == 'user'
-                    ? const Color(0xffdceee7)
+                    ? Theme.of(context).colorScheme.secondaryContainer
                     : Colors.white,
                 child: Padding(
                   padding: const EdgeInsets.all(14),
@@ -234,7 +271,21 @@ extension _Story on _Visit {
               ),
             if (messages.isEmpty)
               Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Row(
+                    children: [
+                      picture(current!, width: 64, height: 76),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: heading(
+                          t("Bu eseri keşfet", "Explore this artwork"),
+                          22,
+                        ),
+                      ),
+                    ],
+                  ),
+                  gap,
                   if (demo &&
                       const String.fromEnvironment('MUSEUM_API').isEmpty)
                     Text(
@@ -258,7 +309,13 @@ extension _Story on _Visit {
                       'Why is this artwork important?',
                     ),
                   ])
-                    OutlinedButton(onPressed: () => ask(s), child: Text(s)),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: OutlinedButton(
+                        onPressed: () => ask(s),
+                        child: Text(s),
+                      ),
+                    ),
                 ],
               ),
           ],

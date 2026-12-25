@@ -54,11 +54,19 @@ class Speaker {
 
 extension _Input on _Visit {
   Future<void> qr() async {
-    final value = await Navigator.push<Work>(
+    final value = await Navigator.push<Object>(
       context,
-      MaterialPageRoute(builder: (_) => Camera(lib, t)),
+      MaterialPageRoute(builder: (_) => _CameraPage(lib, t, app)),
     );
-    if (mounted && value != null) await choose(value);
+    if (!mounted) return;
+    if (value is Work) await choose(value);
+    if (value == 'list' && mounted) {
+      if (current != null) await choose(null);
+      if (mounted && current == null) {
+        browsing = true;
+        refresh();
+      }
+    }
   }
 
   Future<void> resume() => voice.play(
@@ -81,7 +89,7 @@ extension _Input on _Visit {
     if (!mounted) return;
     final result = await showDialog<String>(
       context: context,
-      builder: (_) => Dictate(t, lang, current != null && !chat),
+      builder: (_) => Dictate(t, lang, current != null && !chat, chat),
     );
     if (!mounted) return;
     if (result == null) {
@@ -107,11 +115,13 @@ extension _Input on _Visit {
         case 4:
         case 5:
           expanded = i == 4;
+          detailLevel = expanded ? 2 : 0;
           refresh();
           if (wasPlaying) resume();
         case 6:
         case 7:
           expanded = true;
+          detailLevel = 2;
           category = i == 6 ? 0 : 2;
           refresh();
           say(current!.data[lang]['categories'][category]);
@@ -121,16 +131,12 @@ extension _Input on _Visit {
       }
       return;
     }
-    if (widget.b) return;
+
     final matches = lib.works.where(
       (w) => w.matches(result, lang, exact: true),
     );
-    if (matches.length == 1 &&
-        await confirm(
-          t('Aradığın eser bu mu?', 'Is this the artwork you mean?'),
-          work: matches.first,
-        )) {
-      if (mounted) choose(matches.first);
+    if (matches.length == 1) {
+      await reviewArtwork(matches.first);
       return;
     }
     if (!mounted) return;
@@ -140,7 +146,11 @@ extension _Input on _Visit {
         title: Text(t('Başka bir yöntem dene', 'Try another method')),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(c),
+            onPressed: () {
+              browsing = true;
+              refresh();
+              Navigator.pop(c);
+            },
             child: Text(t('Liste', 'List')),
           ),
           TextButton(
@@ -186,15 +196,16 @@ extension _Input on _Visit {
         ];
 }
 
-class Camera extends StatefulWidget {
+class _CameraPage extends StatefulWidget {
   final Collection lib;
   final Translate t;
-  const Camera(this.lib, this.t, {super.key});
+  final _App app;
+  const _CameraPage(this.lib, this.t, this.app);
   @override
-  State<Camera> createState() => _Camera();
+  State<_CameraPage> createState() => _Camera();
 }
 
-class _Camera extends State<Camera> {
+class _Camera extends State<_CameraPage> {
   final controller = MobileScannerController(
     formats: [BarcodeFormat.qrCode],
     detectionSpeed: DetectionSpeed.normal,
@@ -232,21 +243,83 @@ class _Camera extends State<Camera> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(widget.t('Etiketteki QR kodu tara', 'Scan the label QR')),
+      title: const _MuseumBrand(),
+      actions: [_languageMenu(widget.app)],
     ),
-    body: MobileScanner(
-      controller: controller,
-      onDetect: detect,
-      errorBuilder: (_, _) => Center(
-        child: TextButton(
-          onPressed: openAppSettings,
-          child: Text(
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          heading(widget.t('QR kodu tara', 'Scan QR code')),
+          gap,
+          Text(
             widget.t(
-              'Kamera açılamadı. İzinleri kontrol et.',
-              'Camera unavailable. Check permissions.',
+              'Kamerayı eserin yanındaki QR koda doğrult.',
+              'Point your camera at the artwork’s QR code.',
             ),
           ),
-        ),
+          gap,
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  MobileScanner(
+                    controller: controller,
+                    onDetect: detect,
+                    errorBuilder: (_, _) => Center(
+                      child: TextButton(
+                        onPressed: openAppSettings,
+                        child: Text(
+                          widget.t(
+                            'Kamera açılamadı. İzinleri kontrol et.',
+                            'Camera unavailable. Check permissions.',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  IgnorePointer(
+                    child: Center(
+                      child: FractionallySizedBox(
+                        widthFactor: .68,
+                        heightFactor: .68,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.white, width: 3),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          gap,
+          ValueListenableBuilder(
+            valueListenable: controller,
+            builder: (_, state, child) => Text(
+              state.isRunning
+                  ? widget.t('Kamera açık', 'Camera is active')
+                  : widget.t('Kamera hazır değil', 'Camera not ready'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          gap,
+          OutlinedButton.icon(
+            onPressed: () => Navigator.pop(context, 'list'),
+            icon: const Icon(Icons.list),
+            label: Text(widget.t('Listeden seç', 'Select from list')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(widget.t('İptal', 'Cancel')),
+          ),
+        ],
       ),
     ),
   );
@@ -256,7 +329,8 @@ class Dictate extends StatefulWidget {
   final Translate t;
   final String lang;
   final bool command;
-  const Dictate(this.t, this.lang, this.command, {super.key});
+  final bool question;
+  const Dictate(this.t, this.lang, this.command, this.question, {super.key});
   @override
   State<Dictate> createState() => _Dictate();
 }
@@ -264,6 +338,7 @@ class Dictate extends StatefulWidget {
 class _Dictate extends State<Dictate> {
   final stt = SpeechToText();
   final field = TextEditingController();
+  final editFocus = FocusNode();
   bool listening = true, manual = false;
   String info = '';
   Timer? ticker;
@@ -325,9 +400,6 @@ class _Dictate extends State<Dictate> {
                         'Device ended recognition.',
                       ),
               );
-              if (widget.command && manual && field.text.isNotEmpty) {
-                Navigator.pop(context, field.text);
-              }
             }
           }
         },
@@ -348,52 +420,104 @@ class _Dictate extends State<Dictate> {
     stt.errorListener = null;
     stt.statusListener = null;
     stt.cancel();
+    editFocus.dispose();
     field.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(
-      listening
-          ? '${t("Dinliyorum", "Listening")} · $elapsed s'
-          : t('Metni kontrol et', 'Review text'),
-    ),
-    content: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(controller: field, readOnly: listening, maxLines: 3),
-          if (info.isNotEmpty) Text(info),
-        ],
-      ),
-    ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(t('İptal', 'Cancel')),
-      ),
-      if (listening)
-        FilledButton.icon(
-          onPressed: () async {
-            manual = true;
-            await stt.stop();
-            end('');
-          },
-          icon: const Icon(Icons.stop),
-          label: Text(t('Bitir', 'Finish')),
-        )
-      else ...[
-        TextButton(onPressed: start, child: Text(t('Tekrar dene', 'Retry'))),
-        FilledButton(
-          onPressed: () {
-            if (field.text.trim().isNotEmpty) {
-              Navigator.pop(context, field.text.trim());
-            }
-          },
-          child: Text(t('Onayla', 'Confirm')),
+  Widget build(BuildContext context) => Dialog.fullscreen(
+    child: Scaffold(
+      appBar: AppBar(title: const _MuseumBrand()),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            heading(
+              widget.command
+                  ? t('Sesli komut', 'Voice command')
+                  : widget.question
+                  ? t('Sorunu söyle', 'Ask your question')
+                  : t('Eser adını söyle', 'Speak your request'),
+            ),
+            gap,
+            Text(
+              widget.command
+                  ? t('Örneğin “açıklamayı oku”', 'Try “read the description”')
+                  : widget.question
+                  ? t('Eser hakkında bir soru sor.', 'Ask about the artwork.')
+                  : t('Eserin adını söyle.', 'Say the title of the artwork.'),
+            ),
+            gap,
+            Center(
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: museumAccent(context).withValues(alpha: .1),
+                ),
+                child: IconButton.filled(
+                  tooltip: listening
+                      ? t('Dinlemeyi bitir', 'Stop listening')
+                      : t('Tekrar dene', 'Try again'),
+                  padding: const EdgeInsets.all(24),
+                  iconSize: 48,
+                  onPressed: listening
+                      ? () async {
+                          manual = true;
+                          await stt.stop();
+                          end('');
+                        }
+                      : start,
+                  icon: Icon(listening ? Icons.mic : Icons.replay),
+                ),
+              ),
+            ),
+            gap,
+            Center(
+              child: Text(
+                listening
+                    ? t('Dinliyorum…', 'Listening…')
+                    : t('Metni kontrol et', 'Review text'),
+              ),
+            ),
+            if (listening)
+              Center(child: Text(t('Bitirmek için dokun', 'Tap to stop'))),
+            gap,
+            TextField(
+              controller: field,
+              focusNode: editFocus,
+              readOnly: listening,
+              maxLines: 3,
+              decoration: InputDecoration(
+                labelText: t('Algılanan metin', 'Recognized request'),
+                suffixIcon: listening
+                    ? null
+                    : IconButton(
+                        tooltip: t('Düzenle', 'Edit'),
+                        onPressed: editFocus.requestFocus,
+                        icon: const Icon(Icons.edit_outlined),
+                      ),
+              ),
+            ),
+            if (info.isNotEmpty) Text(info),
+            gap,
+            ValueListenableBuilder(
+              valueListenable: field,
+              builder: (_, value, child) => FilledButton(
+                onPressed: listening || value.text.trim().isEmpty
+                    ? null
+                    : () => Navigator.pop(context, value.text.trim()),
+                child: Text(t('Onayla', 'Confirm')),
+              ),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(t('İptal', 'Cancel')),
+            ),
+          ],
         ),
-      ],
-    ],
+      ),
+    ),
   );
 }
