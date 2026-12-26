@@ -1,0 +1,53 @@
+name: SmartMuseum iPhone
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - name: Checkout SmartMuseum
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.0'
+          channel: stable
+
+      - name: Resolve dependencies
+        run: |
+          flutter --version
+          xcodebuild -version
+          flutter pub get
+
+      - name: Build for a physical iPhone
+        run: flutter build ios --release --no-codesign
+
+      - name: Package and verify unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          app=build/ios/iphoneos/Runner.app
+          test -s "$app/Runner"
+          plutil -lint "$app/Info.plist"
+          mkdir -p Payload
+          ditto "$app" Payload/Runner.app
+          zip -qry SmartMuseum.ipa Payload
+          unzip -tq SmartMuseum.ipa
+          unzip -Z1 SmartMuseum.ipa | grep -Fx 'Payload/Runner.app/Runner'
+
+      - name: Save IPA for Sideloadly
+        uses: actions/upload-artifact@v6
+        with:
+          name: SmartMuseum-iPhone
+          path: SmartMuseum.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
