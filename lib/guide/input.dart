@@ -4,6 +4,7 @@ class Speaker {
   FlutterTts? engine;
   String text = '';
   int index = 0, epoch = 0;
+  List<String> get sentences => text.split(RegExp(r'(?<=[.!?])\s+'));
   bool playing = false, answer = false;
   VoidCallback? changed;
   Future<void> pause() async {
@@ -33,12 +34,13 @@ class Speaker {
       await tts.setLanguage(locale);
       await tts.setSpeechRate(rate);
       await tts.awaitSpeakCompletion(true);
-      final parts = text.split(RegExp(r'(?<=[.!?])\s+'));
+      final parts = sentences;
       while (token == epoch && index < parts.length) {
         final result = await tts.speak(parts[index]);
         if (token != epoch) return;
         if (result != 1) throw StateError('speech');
         index++;
+        if (index < parts.length) changed?.call();
       }
       if (token == epoch) await stop();
     } catch (_) {
@@ -76,6 +78,65 @@ extension _Input on _Visit {
       t('Bu dilde ses kullanılamıyor.', 'Voice unavailable for this language.'),
     ),
   );
+
+  Widget audioBar() {
+    final count = voice.sentences.length;
+    final position = voice.index.clamp(0, count - 1);
+    void seek(int delta) {
+      final target = position + delta;
+      if (target < 0 || target >= count) return;
+      voice.index = target;
+      if (voice.playing) {
+        resume();
+      } else {
+        refresh();
+      }
+    }
+
+    return Material(
+      color: museumPanel(context),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          LinearProgressIndicator(
+            value: (position + 1) / count,
+            semanticsLabel: t('Cümle', 'Sentence'),
+            semanticsValue: '${position + 1} / $count',
+          ),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            alignment: WrapAlignment.center,
+            children: [
+              Text('${position + 1} / $count'),
+              IconButton(
+                onPressed: position > 0 ? () => seek(-1) : null,
+                tooltip: t('Önceki cümle', 'Previous sentence'),
+                icon: const Icon(Icons.skip_previous),
+              ),
+              IconButton.filled(
+                onPressed: voice.playing ? voice.pause : resume,
+                tooltip: voice.playing
+                    ? t('Duraklat', 'Pause')
+                    : t('Sürdür', 'Resume'),
+                icon: Icon(voice.playing ? Icons.pause : Icons.play_arrow),
+              ),
+              IconButton(
+                onPressed: position + 1 < count ? () => seek(1) : null,
+                tooltip: t('Sonraki cümle', 'Next sentence'),
+                icon: const Icon(Icons.skip_next),
+              ),
+              IconButton(
+                onPressed: voice.stop,
+                tooltip: t('Durdur', 'Stop'),
+                icon: const Icon(Icons.stop_circle_outlined),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   void say(String text, {bool answer = false}) {
     voice.text = text;
     voice.answer = answer;
@@ -105,7 +166,8 @@ extension _Input on _Visit {
       final i = commands.indexOf(cmd);
       switch (i) {
         case 0:
-          say(current!.data[lang]['summary']);
+          final d = current!.data[lang];
+          say([d['summary'], if (expanded) d['details']].join('\n\n'));
         case 1:
           voice.pause();
         case 2:

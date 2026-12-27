@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
+
 import 'package:clock/clock.dart' as time;
 
 import 'dart:convert';
@@ -20,6 +22,7 @@ part 'guide/visit.dart';
 part 'guide/beacon_debug.dart';
 part 'guide/input.dart';
 part 'guide/story.dart';
+part 'guide/pilot.dart';
 part 'guide/museum_design.dart';
 
 void main() => runApp(const SmartMuseumApp());

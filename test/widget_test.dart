@@ -8,6 +8,37 @@ import 'package:smartmuseum/guide/radio.dart';
 void main() {
   showDevelopmentControls = true;
   TestWidgetsFlutterBinding.ensureInitialized();
+  test(
+    'All 30 records have bilingual stories, sources and offline answers',
+    () async {
+      final library = await Collection.load();
+      expect(library.works, hasLength(30));
+      for (final work in library.works) {
+        expect(Uri.parse(work.data['source']).host, endsWith('metmuseum.org'));
+        for (final lang in ['tr', 'en']) {
+          final prompts = work.prompts(lang);
+          expect(work.data[lang]['details'].length, greaterThan(90));
+          expect(work.offlineAnswer(lang, prompts[0]), contains(work.artist));
+          expect(
+            work.offlineAnswer(lang, prompts[1]),
+            contains(work.data[lang]['details']),
+          );
+          expect(
+            work.offlineAnswer(lang, prompts[2]),
+            contains(work.data[lang]['date']),
+          );
+          expect(
+            work.offlineAnswer(lang, prompts[3]),
+            work.data[lang]['categories'][1],
+          );
+          expect(
+            work.offlineAnswer(lang, 'xyz'),
+            contains(lang == 'tr' ? 'çevrimdışı' : 'offline'),
+          );
+        }
+      }
+    },
+  );
   test('Signals down to -100 dBm qualify and close signals are listed', () {
     final signals = Signals({
       'gapMs': 1600,
@@ -153,7 +184,7 @@ void main() {
     });
   }
 
-  testWidgets('English, larger text, shortlist and explicit demo chat', (
+  testWidgets('English, larger text, shortlist and offline museum answers', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 640);
@@ -187,9 +218,9 @@ void main() {
     expect(find.text('Three Women'), findsNothing);
     await tap('Shoes');
     await tester.pump(const Duration(seconds: 6));
-    await tap('Ask AI');
+    await tap('Ask a question');
     await tap('Who created this artwork?');
-    expect(find.textContaining('Local summary'), findsOneWidget);
+    expect(find.textContaining('Vincent van Gogh.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets('Dark collection, change language and reading depth', (
@@ -219,9 +250,19 @@ void main() {
     );
     await tap('Select from list');
     await tap('Shoes');
+    await tester.scrollUntilVisible(
+      find.text('Learn more'),
+      140,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tap('Learn more');
     await tap('EN');
     await tap('Türkçe');
+    await tester.scrollUntilVisible(
+      find.text('Orta'),
+      140,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tap('Orta');
     await tap('Kısa');
     expect(find.text('Daha fazla'), findsOneWidget);

@@ -8,14 +8,10 @@ extension _Story on _Visit {
   );
   Widget story(Work w) {
     final d = w.data[lang];
-    final storyText = [
-      d['summary'],
-      if (expanded) d['details'],
-      if (expanded && detailLevel == 2) ...d['categories'],
-    ].join('\n\n');
+    final storyText = [d['summary'], if (expanded) d['details']].join('\n\n');
     final labels = [
       t('Sanatçı', 'Artist information'),
-      t('Eserin hikâyesi', 'Story behind the artwork'),
+      t('Yakından bak', 'Look closer'),
       t('Tarihsel arka plan', 'Historical background'),
       t('Sanatsal teknikler', 'Artistic techniques'),
       t('İlginç bilgiler', 'Interesting facts'),
@@ -75,14 +71,91 @@ extension _Story on _Visit {
         heading(w.title(lang)),
         const SizedBox(height: 6),
         Text(
-          w.artist,
+          "${w.artist}  ·  ${d['date']}",
           style: TextStyle(
             color: museumAccent(context),
             fontWeight: FontWeight.bold,
           ),
         ),
         gap,
-        if (expanded)
+        Text(d['summary'], style: const TextStyle(fontSize: 18, height: 1.55)),
+        AnimatedSize(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
+          alignment: Alignment.topCenter,
+          child: expanded
+              ? Container(
+                  margin: const EdgeInsets.only(top: 16),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      left: BorderSide(width: 3, color: museumAccent(context)),
+                    ),
+                  ),
+                  padding: const EdgeInsets.only(left: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: heading(
+                          t('Eserin hikâyesi', 'Behind the artwork'),
+                          22,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        d['details'],
+                        style: const TextStyle(fontSize: 17, height: 1.55),
+                      ),
+                    ],
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+        gap,
+        Wrap(
+          spacing: 12,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            FilledButton.icon(
+              onPressed: () => say(storyText),
+              icon: const Icon(Icons.headphones),
+              label: Text(t('Dinle', 'Listen')),
+            ),
+            TextButton.icon(
+              onPressed: () {
+                voice.stop();
+                expanded = !expanded;
+                detailLevel = expanded ? 2 : 0;
+                category = null;
+                refresh();
+              },
+              icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
+              label: Text(
+                expanded
+                    ? t('Daha az', 'Show less')
+                    : t('Daha fazla', 'Learn more'),
+              ),
+            ),
+          ],
+        ),
+        gap,
+        OutlinedButton.icon(
+          onPressed: () {
+            voice.pause();
+            chat = true;
+            refresh();
+          },
+          icon: const Icon(Icons.chat_bubble_outline),
+          label: Text(
+            const String.fromEnvironment('MUSEUM_API').isEmpty
+                ? t('Soru sor', 'Ask a question')
+                : t('Yapay zekâya sor', 'Ask AI'),
+          ),
+        ),
+        if (expanded) ...[
+          gap,
           Wrap(
             spacing: 8,
             children: [
@@ -106,55 +179,16 @@ extension _Story on _Visit {
                 ),
             ],
           ),
-        gap,
-        Text(d['summary'], style: const TextStyle(fontSize: 18, height: 1.55)),
-        if (expanded) ...[
-          const SizedBox(height: 8),
-          Text(d['details'], style: const TextStyle(fontSize: 17, height: 1.5)),
-        ],
-        gap,
-        Wrap(
-          spacing: 12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            FilledButton.icon(
-              onPressed: () => say(storyText),
-              icon: const Icon(Icons.headphones),
-              label: Text(t('Dinle', 'Listen')),
-            ),
-            TextButton.icon(
-              onPressed: () {
-                voice.stop();
-                expanded = !expanded;
-                detailLevel = expanded ? 2 : 0;
-                refresh();
-              },
-              icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
-              label: Text(
-                expanded
-                    ? t('Daha az', 'Show less')
-                    : t('Daha fazla', 'Learn more'),
-              ),
-            ),
-          ],
-        ),
-        gap,
-        OutlinedButton.icon(
-          onPressed: () {
-            voice.pause();
-            chat = true;
-            refresh();
-          },
-          icon: const Icon(Icons.chat_bubble_outline),
-          label: Text(t('Yapay zekâya sor', 'Ask AI')),
-        ),
-        if (expanded) ...[
           gap,
           if (detailLevel == 2)
             for (int i = 0; i < 5; i++)
               ExpansionTile(
                 key: ValueKey('$i-${category == i}'),
                 initiallyExpanded: category == i,
+                onExpansionChanged: (open) {
+                  category = open ? i : null;
+                  refresh();
+                },
                 leading: Icon(
                   const [
                     Icons.person_outline,
@@ -167,10 +201,28 @@ extension _Story on _Visit {
                 ),
                 title: Text(labels[i]),
                 children: [
-                  Text(d['categories'][i]),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      d['categories'][i],
+                      style: const TextStyle(height: 1.5, fontSize: 16),
+                    ),
+                  ),
                   listen(d['categories'][i]),
                 ],
               ),
+          gap,
+          Text(
+            t(
+              'Kaynak · The Metropolitan Museum of Art',
+              'Source · The Metropolitan Museum of Art',
+            ),
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          SelectableText(
+            w.data['source'],
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
         ],
         TextButton(
           onPressed: qr,
@@ -194,27 +246,31 @@ extension _Story on _Visit {
     const endpoint = String.fromEnvironment('MUSEUM_API');
     try {
       String result;
-      if (endpoint.isEmpty && demo) {
+      try {
+        if (endpoint.isEmpty) {
+          result = work.offlineAnswer(language, q);
+        } else {
+          if (!endpoint.startsWith('https://')) throw StateError('endpoint');
+          final response = await http
+              .post(
+                Uri.parse(endpoint),
+                headers: {'Content-Type': 'application/json'},
+                body: jsonEncode({
+                  'id': work.id,
+                  'language': lang,
+                  'question': q,
+                  'history': messages
+                      .skip(messages.length > 6 ? messages.length - 6 : 0)
+                      .toList(),
+                }),
+              )
+              .timeout(const Duration(seconds: 25));
+          if (response.statusCode != 200) throw StateError('service');
+          result = jsonDecode(utf8.decode(response.bodyBytes))['answer'];
+        }
+      } catch (_) {
         result =
-            "${t('Simülasyon • Yerel özet', 'Simulation • Local summary')}\n${work.artist} — ${work.data[lang]['summary']}";
-      } else {
-        if (!endpoint.startsWith('https://')) throw StateError('endpoint');
-        final response = await http
-            .post(
-              Uri.parse(endpoint),
-              headers: {'Content-Type': 'application/json'},
-              body: jsonEncode({
-                'id': work.id,
-                'language': lang,
-                'question': q,
-                'history': messages
-                    .skip(messages.length > 6 ? messages.length - 6 : 0)
-                    .toList(),
-              }),
-            )
-            .timeout(const Duration(seconds: 25));
-        if (response.statusCode != 200) throw StateError('service');
-        result = jsonDecode(utf8.decode(response.bodyBytes))['answer'];
+            "${t('Sunucuya ulaşılamadı · Çevrimdışı rehber', 'Service unavailable · Offline guide')}\n${work.offlineAnswer(language, q)}";
       }
       if (!mounted || token != session || language != lang) return;
       messages.addAll([
@@ -222,6 +278,7 @@ extension _Story on _Visit {
         {'role': 'assistant', 'content': result},
       ]);
       question.clear();
+      if (chatScroll.hasClients) chatScroll.jumpTo(0);
     } catch (_) {
       if (mounted && token == session) {
         notice(
@@ -245,6 +302,7 @@ extension _Story on _Visit {
     children: [
       Expanded(
         child: ListView(
+          controller: chatScroll,
           reverse: true,
           padding: const EdgeInsets.all(16),
           children: [
@@ -252,11 +310,38 @@ extension _Story on _Visit {
               LinearProgressIndicator(
                 semanticsLabel: t('Yanıt hazırlanıyor', 'Preparing answer'),
               ),
+            if (messages.isNotEmpty && !busy)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: PopupMenuButton<String>(
+                  tooltip: t('Hazır sorular', 'Suggested questions'),
+                  onSelected: ask,
+                  itemBuilder: (_) => [
+                    for (final prompt in current!.prompts(lang))
+                      PopupMenuItem(value: prompt, child: Text(prompt)),
+                  ],
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.chat_bubble_outline),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            t('Hazır sorular', 'Suggested questions'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             for (final m in messages.reversed)
               Card(
                 color: m['role'] == 'user'
                     ? Theme.of(context).colorScheme.secondaryContainer
-                    : Colors.white,
+                    : museumPanel(context),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Column(
@@ -286,29 +371,14 @@ extension _Story on _Visit {
                     ],
                   ),
                   gap,
-                  if (demo &&
-                      const String.fromEnvironment('MUSEUM_API').isEmpty)
+                  if (const String.fromEnvironment('MUSEUM_API').isEmpty)
                     Text(
                       t(
-                        'Simülasyon • Claude bağlı değil',
-                        'Simulation • Claude offline',
+                        'Çevrimdışı rehber · Hazır sorulardan birini seç veya yaz.',
+                        'Offline guide · Choose or type a listed question.',
                       ),
                     ),
-                  for (final s in [
-                    t('Bu eseri kim yaptı?', 'Who created this artwork?'),
-                    t(
-                      'Eserin hikâyesi nedir?',
-                      'What is the story behind this artwork?',
-                    ),
-                    t(
-                      'Bu eser neyi temsil ediyor?',
-                      'What does this artwork represent?',
-                    ),
-                    t(
-                      'Bu eser neden önemli?',
-                      'Why is this artwork important?',
-                    ),
-                  ])
+                  for (final s in current!.prompts(lang))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: OutlinedButton(

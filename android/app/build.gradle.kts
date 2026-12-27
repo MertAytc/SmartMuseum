@@ -29,11 +29,19 @@ android {
         versionName = flutter.versionName
     }
 
+    // Store credentials live outside the repository. Partial configuration must fail.
+    val signingPath = System.getenv("MUSEUM_KEYSTORE")
+    if (!signingPath.isNullOrBlank()) {
+        signingConfigs.create("museum") {
+            storeFile = file(signingPath)
+            storePassword = requireNotNull(System.getenv("MUSEUM_STORE_PASSWORD"))
+            keyAlias = requireNotNull(System.getenv("MUSEUM_KEY_ALIAS"))
+            keyPassword = requireNotNull(System.getenv("MUSEUM_KEY_PASSWORD"))
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("museum") ?: signingConfigs.getByName("debug")
         }
     }
 }

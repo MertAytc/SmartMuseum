@@ -15,6 +15,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   String get key => widget.b ? 'B' : 'A';
   Collection get lib => app.library;
   late final signals = Signals(lib.config);
+  final chatScroll = ScrollController();
   final clock = time.clock.stopwatch()..start();
   int get now => clock.elapsedMilliseconds;
   late final radio = RadioSession(
@@ -47,7 +48,8 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   }
 
   RadioStatus status = RadioStatus.starting;
-  Timer? timer;
+  Timer? timer, pilotTimer;
+  PilotTrial? pilot;
   List<String> nearby = [];
   bool collapsed = false,
       paused = false,
@@ -72,6 +74,8 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
     if (previousLanguage != null && previousLanguage != lang) {
       voice.stop();
       session++;
+      messages.clear();
+      question.clear();
       busy = false;
     }
     previousLanguage = lang;
@@ -111,6 +115,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
     }
     final ranked = signals.candidates(now);
     final canOpen =
+        pilot == null &&
         autoOpen &&
         !debugging &&
         !switching &&
@@ -146,6 +151,13 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
         selectedGroup != null &&
         setEquals(selectedGroup, ranked.toSet())) {
       ids.clear();
+    }
+    final trial = pilot;
+    if (trial != null &&
+        !browsing &&
+        !chat &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      trial.observe(now - trial.started, ids);
     }
     if (!listEquals(ids, nearby)) {
       if (ids.length == 1) {
@@ -192,6 +204,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
+      finishPilot(cancelled: true);
       background = true;
       voice.pause();
       if (widget.b) {
@@ -215,6 +228,9 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    finishPilot(cancelled: true);
+    pilotTimer?.cancel();
+    chatScroll.dispose();
     WidgetsBinding.instance.removeObserver(this);
     timer?.cancel();
     if (widget.b) radio.stop();
@@ -294,6 +310,14 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
       question.clear();
       busy = false;
       current = work;
+      final trial = pilot;
+      if (work != null && trial != null && trial.task == 'access') {
+        if (work.id == trial.target) {
+          finishPilot(opened: true);
+        } else {
+          trial.wrong++;
+        }
+      }
       selectedGroup = null;
       detailLevel = 0;
       expanded = false;
@@ -694,6 +718,18 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 heading(t('Ayarlar', 'Settings')),
+                TextButton.icon(
+                  onPressed: () {
+                    Navigator.pop(c);
+                    pilotMenu();
+                  },
+                  icon: const Icon(Icons.science_outlined),
+                  label: Text(
+                    pilot == null
+                        ? t('Pilot ölçümü', 'Pilot study')
+                        : t('Deneme sürüyor', 'Trial active'),
+                  ),
+                ),
                 if (widget.b)
                   SwitchListTile(
                     title: Text(
@@ -878,28 +914,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
                                 : story(current!),
                           ),
                           if (voice.text.isNotEmpty && (!chat || voice.answer))
-                            Wrap(
-                              children: [
-                                IconButton(
-                                  onPressed: voice.playing
-                                      ? voice.pause
-                                      : resume,
-                                  tooltip: voice.playing
-                                      ? t('Duraklat', 'Pause')
-                                      : t('Sürdür', 'Resume'),
-                                  icon: Icon(
-                                    voice.playing
-                                        ? Icons.pause_circle
-                                        : Icons.play_circle,
-                                  ),
-                                ),
-                                IconButton(
-                                  onPressed: voice.stop,
-                                  tooltip: t('Durdur', 'Stop'),
-                                  icon: const Icon(Icons.stop_circle),
-                                ),
-                              ],
-                            ),
+                            audioBar(),
                           if ((!browsing || current != null) &&
                               nearby.isNotEmpty &&
                               !(nearby.length == 1 &&

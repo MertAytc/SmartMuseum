@@ -36,7 +36,14 @@ jobs:
           flutter pub get
 
       - name: Build for a physical iPhone
-        run: flutter build ios --release --no-codesign
+        env:
+          MUSEUM_API: ${{ vars.MUSEUM_API }}
+        run: |
+          if [[ -n "$MUSEUM_API" && "$MUSEUM_API" != https://* ]]; then
+            echo "MUSEUM_API must be an HTTPS endpoint"
+            exit 1
+          fi
+          flutter build ios --release --no-codesign --dart-define="MUSEUM_API=$MUSEUM_API"
 
       - name: Package and verify unsigned IPA
         shell: bash

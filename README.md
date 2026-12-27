@@ -2,11 +2,13 @@
 
 **Bir tablonun önünde durduğunuzda rehber size öneri mi sunmalı, seçiminizi mi beklemeli?**
 
-SmartMuseum, aynı üç eseri iki farklı yoldan keşfetmenizi sağlayan Türkçe ve İngilizce bir Flutter müze rehberidir. Advanced HCI pilotunda ziyaretçinin doğru esere ulaşma süresini, zihinsel çabasını, kontrol hissini ve rehber deneyimini karşılaştırmak için tasarlandı.
+SmartMuseum, 30 eserlik koleksiyon ve üç fiziksel beacon ile çalışan Türkçe ve İngilizce bir Flutter müze rehberidir. Advanced HCI pilotunda ziyaretçinin doğru esere ulaşma süresini, zihinsel çabasını, kontrol hissini ve rehber deneyimini karşılaştırmak için tasarlandı.
 
 | Başlangıç | A · Manuel seçim | B · Yakınlık | Ortak eser ekranı |
 |:---:|:---:|:---:|:---:|
 | ![Rehber seçimi](docs/screens/home.png) | ![Katalog](docs/screens/catalog.png) | ![Simüle edilen yakınlık](docs/screens/nearby.png) | ![Eser özeti](docs/screens/story.png) |
+
+[Güncel kullanım akışları, kaynaklar ve cihaz test planı](docs/YAYIN-KONTROLU.md)
 
 ## İlk çalıştırma
 
@@ -25,9 +27,9 @@ Birden fazla hedef varsa örneğin `flutter run -d emulator-5554` kullanın. İl
 
 ## Bir dakikalık demo
 
-1. Türkçe’yi seçin. **Design A** içinde “Vincent” yazıp **Arleslı Kadın** kartına dokunun. Görseli büyütmek için tabloya dokunun. “Daha fazla” ile beş bölümü açın.
-2. Geri tuşuyla rehber seçimine dönün. **Design B → Tek eser** ile simülasyonu başlatın. Yaklaşık üç saniye sonra öneriyi onaylayın. İki akışta da aynı açıklama açılır.
-3. B’de “İki aday” ve “Uzaklaş” seçeneklerini deneyin. Beş saniye yanıtsız kalan öneriyi simgesinden geri açabilirsiniz. [QR etiketleri](pilot/QR.pdf) iki akışta da doğrudan çalışır.
+1. Türkçeyi seçin. Design A → Listeden seç ekranında “Vincent” yazıp Arleslı Kadın kartına dokunun. Eseri büyütün, kısa özeti dinleyin ve Daha fazla ile hikâyeyi açın.
+2. Soru sor ekranında “Ne zaman yapıldı?” seçeneğine dokunun. Yanıtı dinleyin. Başka bir soru için Hazır sorular menüsünü açın.
+3. Design B’de gerçek bir beacon yanında üç saniye bekleyin. Tek öneriyi onaylayın veya yakın sinyallerde listeden seçin. Bluetooth olmadan [30 QR etiketinden](pilot/QR-30.html) birini başka bir ekrandan okutabilirsiniz.
 
 | Özellik | Design A | Design B |
 | --- | --- | --- |
@@ -37,9 +39,9 @@ Birden fazla hedef varsa örneğin `flutter run -d emulator-5554` kullanın. İl
 
 ## Gerçek cihaz ve pilot
 
-- **Bluetooth** · Üç Estimote [eşleştirmesini](assets/beacons.json) Design B’deki [Beacon Debug ekranından](docs/SETUP.md#gerçek-ble) kontrol edin. Üç saniye ve sinyal eşikleri sahada kalibre edilecek başlangıç değerleridir.
+- **Bluetooth** · Üç Estimote [eşleştirmesini](assets/beacons.json) fiziksel cihazda kontrol edin. Geliştirici paneli normal kullanımda gizlidir. Üç saniye ve sinyal eşikleri sahada kalibre edilecek başlangıç değerleridir.
 - **Ses** · Telefonun konuşma tanıma ve seslendirme paketlerini kontrol edin. Kamera, mikrofon ve fiziksel beacon davranışını salonda doğrulayın.
-- **Claude** · Sunucu olmadan geliştirme sürümü yerel özeti simülasyon olarak gösterir. Canlı yanıt için [FastAPI ve HTTPS kurulumu](docs/SETUP.md) gerekir. Anahtar yalnız sunucuda kalır.
+- **Claude** · Sunucu adresi tanımlanmamışsa iki platformda da hazır sorular kayıtlı eser metinlerinden yanıtlanır. Canlı yanıt için [FastAPI ve HTTPS kurulumu](docs/SETUP.md) gerekir. Anahtar yalnız sunucuda kalır.
 - **Araştırma** · [Görev sırası ve 24 kabul senaryosu](pilot/checklist.md). Simülasyon gözlemlerini ziyaretçi verisi olarak kullanmayın. Örnek içerikler müze onayı bekliyor.
 
 ## Doğrulama

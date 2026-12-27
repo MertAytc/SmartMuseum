@@ -16,6 +16,90 @@ class Work {
   String get artist => data['artist'];
   String get image => data['imageAsset'];
   String title(String lang) => data[lang]['title'];
+  List<String> prompts(String lang) => lang == 'tr'
+      ? [
+          'Bu eseri kim yaptı?',
+          'Eserin hikâyesi nedir?',
+          'Ne zaman yapıldı?',
+          'Neye dikkat etmeliyim?',
+        ]
+      : [
+          'Who created this artwork?',
+          'What is the story behind this artwork?',
+          'When was it made?',
+          'What should I look for?',
+        ];
+
+  String offlineAnswer(String lang, String question) {
+    final d = data[lang];
+    final q = norm(question).replaceAll(RegExp(r'[?!.]+$'), '').trim();
+    final questions = prompts(lang)
+        .map((s) => norm(s).replaceAll('?', ''))
+        .toList();
+    final index = questions.indexOf(q);
+    final tr = lang == 'tr';
+    if ([
+      'teknik',
+      'hangi teknik kullanıldı',
+      'nasıl yapıldı',
+      'technique',
+      'what technique was used',
+    ].contains(q)) {
+      return d['categories'][3];
+    }
+    if ([
+      'ilginç bilgi',
+      'ilginç bir bilgi',
+      'interesting fact',
+      'tell me a fact',
+    ].contains(q)) {
+      return d['categories'][4];
+    }
+    if (index == 0 ||
+        [
+          'artist',
+          'sanatçı',
+          'who painted this',
+          'kim yaptı',
+          'ressamı kim',
+          'bu tabloyu kim yaptı',
+          'bu resmi kim yaptı',
+          'bu tabloyu kim çizdi',
+          'who painted this painting',
+        ].contains(q)) {
+      return "$artist. ${d['categories'][0].toString().startsWith(artist) ? d['summary'] : d['categories'][0]}";
+    }
+    if (index == 1 ||
+        [
+          'story',
+          'hikaye',
+          'hikâye',
+          'hikayesi nedir',
+          'hikayesini anlat',
+          'hikâyesini anlat',
+          'bu eserin hikayesi nedir',
+          'tell me the story',
+        ].contains(q)) {
+      return "${d['summary']}\n\n${d['details']}";
+    }
+    if (index == 2 ||
+        [
+          'date',
+          'tarih',
+          'ne zaman',
+          'ne zaman çizildi',
+          'hangi yıl yapıldı',
+          'hangi yılda yapıldı',
+          'when was it painted',
+        ].contains(q)) {
+      return "${title(lang)} · ${d['date']}";
+    }
+    if (index == 3) return d['categories'][1];
+    return tr
+        ? 'Bu soruyu çevrimdışı yanıtlayamıyorum. Hazır sorulardan birini seçebilirsin.'
+        : 'I can’t answer that offline. Try a suggested question.';
+  }
+
   bool matches(String q, String lang, {bool exact = false}) {
     final names = [
       title(lang),
