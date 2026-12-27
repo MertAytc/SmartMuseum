@@ -2,6 +2,8 @@
 
 ## 1.1.1+3 · Pilot yerleşimi
 
+[iPhone derlemesi](https://github.com/MertAytc/SmartMuseum/actions/runs/52082053736) başarılı. Yerel build klasöründe SmartMuseum-1.1.1.ipa (imzasız) ve SmartMuseum-1.1.1-arm64.apk (geliştirme imzası) hazır. İki arşivde de eşleşmeler doğrulandı. PDF üzerindeki üç QR okundu. 24 Flutter testi geçti. Canlı Claude bağlantısı sonraya bırakıldı. Sırada Sideloadly kurulumu ve fiziksel cihaz denemeleri var.
+
 Her katılımcı aynı üç eseri görür. Liste ve arama sonuçları seçilen dilde alfabetiktir. Eser kimliği ve QR kodu sıralamadan bağımsızdır. [Baskı dosyası](../pilot/QR.pdf) sayfa sırasıyla aşağıdaki cihazların yanına asılır.
 
 | Hedef | Estimote | Eser | QR | TR sırası | EN sırası |
@@ -63,7 +65,7 @@ Windows’ta AOT derleyicisi Masaüstü yolundaki app.dill dosyasını okuyamad�
 
 ## Sıradaki işler
 
-1. **Cihaz testi.** iPhone ve Android’de yukarıdaki tabloyu uygula. Özellikle ses izni reddi, yanlış QR, ses sürerken eser değişimi ve düşük ışığı kaydet. Üç Estimote aşağıdaki sabit pilot eserlerine bağlı. Diğer 27 eser liste, ses veya QR ile açılır. Pilot sırasında otomatik açmayı kapalı tut.
+1. **Cihaz testi.** iPhone ve Android’de yukarıdaki tabloyu uygula. Özellikle ses izni reddi, yanlış QR, ses sürerken eser değişimi ve düşük ışığı kaydet. Üç Estimote yukarıdaki sabit pilot eserlerine bağlı. Diğer 27 eser liste, ses veya QR ile açılır. Pilot sırasında otomatik açmayı kapalı tut.
 2. **UC10.** API adresi yokken hazır sorular ve belirli ifadeler cihazdaki içerikten yanıtlanır. Serbest soru için [sunucuyu](SETUP.md) HTTPS üzerinde çalıştır. ANTHROPIC_API_KEY ve ANTHROPIC_MODEL yalnız sunucuda kalmalı. Flutter derlemesine MUSEUM_API ile tam soru adresini ver. GitHub Actions için MUSEUM_API değişkenini HTTPS /ask adresine ayarla. Anahtarları mobil uygulamaya ekleme. Yayın öncesi API erişimini ve maliyet sınırlarını yapılandır. Gerçek yanıt, zaman aşımı, bilinmeyen soru ve dil değişimini sına.
 3. **İçerik kontrolü.** Tarih, görsel eşleşmesi ve kullanım hakkını eser bazında gözden geçir. Metinler kaynaklardan yararlanılarak yeniden yazıldı. Yorum ve gözlem soruları editoryaldir. Müze onayı alınmadı.
 4. **Dağıtım.** Güncel kod GitHub’a gönderildikten sonra iPhone iş akışını çalıştır ve yeni IPA’yı imzala. Android mağaza yayını için MUSEUM_KEYSTORE, MUSEUM_STORE_PASSWORD, MUSEUM_KEY_ALIAS ve MUSEUM_KEY_PASSWORD ortam değişkenleriyle imzalı AAB üret. Tanımsız durumda APK yerel deneme anahtarını kullanır. Gizlilik bildirimlerini ve ses verisinin işlenmesini doğrula.
