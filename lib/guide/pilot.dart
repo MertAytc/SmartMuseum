@@ -72,7 +72,7 @@ extension _PilotControls on _Visit {
 
   Future<void> pilotMenu() async {
     var participant = app.prefs.getInt('pilot.participant') ?? 1;
-    var target = lib.works.first.id;
+    var target = lib.beaconWorks.first.id;
     var task = 'access';
     await showModalBottomSheet<void>(
       context: context,
@@ -115,7 +115,7 @@ extension _PilotControls on _Visit {
                       isExpanded: true,
                       value: target,
                       items: [
-                        for (final w in lib.works.take(3))
+                        for (final w in lib.beaconWorks)
                           DropdownMenuItem(
                             value: w.id,
                             child: Text(w.title(lang)),

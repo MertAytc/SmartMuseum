@@ -72,11 +72,13 @@ void main() {
     await tap(find.text('Pilot study'));
     await tap(find.text('Start trial'));
     await tap(find.text('Select from list'));
-    await tap(find.text('Shoes'));
+    await t.enterText(find.byType(TextField), 'Socrates');
+    await t.pumpAndSettle();
+    await tap(find.text('The Death of Socrates'));
     final prefs = await SharedPreferences.getInstance();
     expect(
       prefs.getStringList('pilot.rows.v1')!.single,
-      contains('P1,A,access,artwork_01,success'),
+      contains('P1,A,access,artwork_18,success'),
     );
     await t.pumpWidget(const SizedBox());
   });

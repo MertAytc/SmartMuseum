@@ -115,6 +115,42 @@ class Work {
 class Collection {
   final List<Work> works;
   final Map config;
+  late final List<Work> beaconWorks = List.unmodifiable([
+    for (final device in config['devices'])
+      works.firstWhere((w) => w.id == device['artworkId']),
+  ]);
+
+  final _orders = <String, List<Work>>{};
+  List<Work> ordered(String lang) => _orders.putIfAbsent(lang, () {
+    final alphabet = lang == 'tr'
+        ? 'abcçdefgğhıijklmnoöpqrsştuüvwxyz'
+        : 'abcdefghijklmnopqrstuvwxyz';
+    String key(Work work) {
+      var title = work.title(lang).replaceAll('İ', 'i');
+      if (lang == 'tr') title = title.replaceAll('I', 'ı');
+      title = title
+          .toLowerCase()
+          .replaceAll(RegExp('[èéê]'), 'e')
+          .replaceAll('â', 'a')
+          .replaceAll('î', 'i');
+      return String.fromCharCodes(
+        title
+            .split('')
+            .map(alphabet.indexOf)
+            .where((n) => n >= 0)
+            .map((n) => 65 + n),
+      );
+    }
+
+    final keys = {for (final w in works) w: key(w)};
+    return List.unmodifiable(
+      [...works]..sort((a, b) {
+        final order = keys[a]!.compareTo(keys[b]!);
+        return order == 0 ? a.id.compareTo(b.id) : order;
+      }),
+    );
+  });
+
   Collection(this.works, this.config) {
     for (final key in ['id', 'qrPayload', 'imageAsset']) {
       final values = works.map((w) => w.data[key]).toSet();

@@ -26,9 +26,9 @@ lib/main.dart açılış ve dil tercihini, lib/guide ise katalog, yakınlık, zi
 
 | Kod | Kayıt | Eser |
 | --- | --- | --- |
-| QR-001 | artwork_01 | Ayakkabılar |
-| QR-002 | artwork_02 | Arleslı Kadın |
-| QR-003 | artwork_03 | Üç Kadın |
+| QR-018 | artwork_18 | Sokrates’in Ölümü |
+| QR-023 | artwork_23 | Gümüş Çorbalık |
+| QR-007 | artwork_07 | Zeytin Toplayan Kadınlar |
 
 pilot/QR.pdf dosyasını yazdırın. Veri değiştiğinde python -m pip install qrcode pillow reportlab ve python pilot/labels.py çalıştırın. Kamera yalnızca etikete yöneltilir. Müze izni gerekir.
 
@@ -38,7 +38,7 @@ Android telefonda Bluetooth ve konumu açın. `flutter run` ile Design B’ye gi
 
 Emülatörde Design B → Sinyalleri ayarla (Adjust signals) yolunu kullanın. Üç kaydırıcı −100 ile −30 dBm arasında çalışır. Tek eser için birini −50 yapın. İki aday için diğerini −53 yapın. Design B’de göster düğmesi ayarları korur ve üç saniyelik beklemeyi yeniden başlatır. Sıfırla tüm manuel değerleri −85 dBm yapar.
 
-assets/beacons.json başlangıç eşlemesi EL1FCFA20E → Ayakkabılar, EL2817EC50 → Arleslı Kadın, ELA5696221 → Üç Kadın. Fiziksel yerleşime göre identifier değerlerini değiştirip yeniden derleyin. Bu üç cihaz için estimote anahtarı FE9A servis verisindeki 20 hex baytını izleyen dört bayttan türetilir (EL + 8 hex). Alternatif olarak 015D üreticisiyle birlikte yayın adı okunur. Sahada yeniden tarayıp kimliklerin aynı kaldığını doğrulayın.
+assets/beacons.json başlangıç eşlemesi EL1FCFA20E → Sokrates’in Ölümü, EL2817EC50 → Gümüş Çorbalık, ELA5696221 → Zeytin Toplayan Kadınlar. Fiziksel yerleşime göre identifier değerlerini değiştirip yeniden derleyin. Bu üç cihaz için estimote anahtarı FE9A servis verisindeki 20 hex baytını izleyen dört bayttan türetilir (EL + 8 hex). Alternatif olarak 015D üreticisiyle birlikte yayın adı okunur. Sahada yeniden tarayıp kimliklerin aynı kaldığını doğrulayın.
 
 - ibeacon için UUID (tire yok) + major + minor, toplam 40 küçük hex karakter. Major ve minor ayrı ayrı dört hex rakamdır.
 - eddystone için UID namespace + instance, 32 hex karakter.

@@ -194,7 +194,7 @@ extension _Input on _Visit {
       return;
     }
 
-    final matches = lib.works.where(
+    final matches = lib.ordered(lang).where(
       (w) => w.matches(result, lang, exact: true),
     );
     if (matches.length == 1) {

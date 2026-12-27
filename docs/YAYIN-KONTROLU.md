@@ -1,6 +1,18 @@
 # SmartMuseum · İkinci hafta sürüm kontrolü
 
-## 1.1.0+2 · Nerede kaldık?
+## 1.1.1+3 · Pilot yerleşimi
+
+Her katılımcı aynı üç eseri görür. Liste ve arama sonuçları seçilen dilde alfabetiktir. Eser kimliği ve QR kodu sıralamadan bağımsızdır. [Baskı dosyası](../pilot/QR.pdf) sayfa sırasıyla aşağıdaki cihazların yanına asılır.
+
+| Hedef | Estimote | Eser | QR | TR sırası | EN sırası |
+|---|---|---|---|---|---|
+| X | EL1FCFA20E | Sokrates’in Ölümü | QR-018 | 23 | 17 |
+| Y | EL2817EC50 | Gümüş Çorbalık | QR-023 | 9 | 21 |
+| Z | ELA5696221 | Zeytin Toplayan Kadınlar | QR-007 | 30 | 28 |
+
+Liste konumu süreyi etkileyebilir. X ve Y her tasarıma eşit sayıda atanmalı. Örnek sıra P1–2 A/X → B/Y, P3–4 A/Y → B/X, P5–6 B/X → A/Y, P7–8 B/Y → A/X. Hedefi her denemede elle kontrol edin. Aynı katılımcının iki denemesinde dili değiştirmeyin. Z üçüncü sinyal olarak kalır. Telefonlara güncel paket kurulmalı ve her cihaz fiziksel olarak doğrulanmalı.
+
+## 1.1.0+2 · Önceki sürüm
 
 - Faz 1 · Hikâyeyi açıp kapatma, cümle bazında önceki, sonraki, duraklat, sürdür ve durdur denetimleri eklendi. Cümle sayacı süre tahmini değildir. Hareket azaltma tercihinde açılış animasyonu kapalıdır.
 - Faz 2 · Ayarlar → Pilot ölçümü üzerinden araştırmacı tarafından başlatılan ölçüm ve CSV kopyalama eklendi. Otomatik testler gerçek kullanıcı sonuçları değildir.
@@ -18,6 +30,12 @@
 
 Yerel sürümde katalog 30 eser içeriyor. Türkçe ve İngilizce anlatımlar, 30 QR etiketi ve iki platformun simgeleri güncellendi. Cihazda önceden kurulan IPA bu değişiklikleri içermez. Canlı servis ve mağaza onayı henüz tamamlanmadı.
 
+## Araştırmacı için değerlendirme
+
+Uygulamada kopyalanan CSV metnini UTF-8 olarak `trials.csv` dosyasına kaydet. [Anket şablonunun](../pilot/ratings-template.csv) kopyasını `ratings.csv` olarak doldur. mental 0–100, c1–c4 1–7, r1–r3 1–5 aralığındadır. Kontrolün dördüncü maddesini ham olarak gir. Araç ters puanlamayı kendisi yapar. Boş satırlar atlanır. Form değiştiyse ölçekleri yeniden kontrol et.
+
+Proje kökünde `python pilot/report.py trials.csv ratings.csv` çalıştır. Anketler hazır değilse ikinci dosyayı atla. Veriler cihazdan bir sunucuya gönderilmez. Her P kodu bir kişiyi temsil eder. Aynı kodu birden çok grup için kullanma. Uygulama tüm oturumların ham oranlarını gösterir. Rapor, iptalleri ve her katılımcının aynı görevdeki tekrarlarını dışlar. Tekli öneri ile çoklu listede hedef bulunmasını ayrı gösterir. Yanlış tanıma, eksik deneme ve yardım durumlarını CSV'den kontrol et. P1–2 A(X)→B(Y), P3–4 A(Y)→B(X), P5–6 B(X)→A(Y), P7–8 B(Y)→A(X) sırasını uygula. X ve Y farklı iki eser olsun.
+
 ## Sunumdaki görevlerin cihaz provası
 
 | Slayt ve görev | Deneme | Beklenen sonuç |
@@ -32,7 +50,7 @@ Yerel sürümde katalog 30 eser içeriyor. Türkçe ve İngilizce anlatımlar, 3
 
 ## Android deneme paketi
 
-`build/SmartMuseum-Android-arm64.apk` fiziksel ARM64 telefonlar için oluşturuldu. APK arşivi, içindeki 30 eser görseli ve katalog dosyasının kaynakla eşleşmesi kontrol edildi. Bu paket geliştirme anahtarıyla imzalıdır. Çıktı Git takibinde değildir.
+`build/SmartMuseum-1.1.0-arm64.apk` fiziksel ARM64 telefonlar için oluşturuldu. APK arşivi, içindeki 30 eser görseli ve katalog dosyasının kaynakla eşleşmesi kontrol edildi. Bu paket geliştirme anahtarıyla imzalıdır. Çıktı Git takibinde değildir.
 
 Windows’ta AOT derleyicisi Masaüstü yolundaki app.dill dosyasını okuyamadı. Aynı kaynaklar yalnız ASCII karakterleri olan bir klasöre kopyalanınca derleme tamamlandı. Tekrarlamak için bu tür bir klasörde `flutter pub get` ve `flutter build apk --release --target-platform android-arm64` çalıştırın. Tüm mimarileri içeren derleme x86_64 indirme hatası nedeniyle tamamlanmadı.
 
@@ -45,7 +63,7 @@ Windows’ta AOT derleyicisi Masaüstü yolundaki app.dill dosyasını okuyamad�
 
 ## Sıradaki işler
 
-1. **Cihaz testi.** iPhone ve Android’de yukarıdaki tabloyu uygula. Özellikle ses izni reddi, yanlış QR, ses sürerken eser değişimi ve düşük ışığı kaydet. Üç Estimote yalnızca ilk üç esere bağlı. Diğer 27 eser liste, ses veya QR ile açılır. Pilot sırasında otomatik açmayı kapalı tut.
+1. **Cihaz testi.** iPhone ve Android’de yukarıdaki tabloyu uygula. Özellikle ses izni reddi, yanlış QR, ses sürerken eser değişimi ve düşük ışığı kaydet. Üç Estimote aşağıdaki sabit pilot eserlerine bağlı. Diğer 27 eser liste, ses veya QR ile açılır. Pilot sırasında otomatik açmayı kapalı tut.
 2. **UC10.** API adresi yokken hazır sorular ve belirli ifadeler cihazdaki içerikten yanıtlanır. Serbest soru için [sunucuyu](SETUP.md) HTTPS üzerinde çalıştır. ANTHROPIC_API_KEY ve ANTHROPIC_MODEL yalnız sunucuda kalmalı. Flutter derlemesine MUSEUM_API ile tam soru adresini ver. GitHub Actions için MUSEUM_API değişkenini HTTPS /ask adresine ayarla. Anahtarları mobil uygulamaya ekleme. Yayın öncesi API erişimini ve maliyet sınırlarını yapılandır. Gerçek yanıt, zaman aşımı, bilinmeyen soru ve dil değişimini sına.
 3. **İçerik kontrolü.** Tarih, görsel eşleşmesi ve kullanım hakkını eser bazında gözden geçir. Metinler kaynaklardan yararlanılarak yeniden yazıldı. Yorum ve gözlem soruları editoryaldir. Müze onayı alınmadı.
 4. **Dağıtım.** Güncel kod GitHub’a gönderildikten sonra iPhone iş akışını çalıştır ve yeni IPA’yı imzala. Android mağaza yayını için MUSEUM_KEYSTORE, MUSEUM_STORE_PASSWORD, MUSEUM_KEY_ALIAS ve MUSEUM_KEY_PASSWORD ortam değişkenleriyle imzalı AAB üret. Tanımsız durumda APK yerel deneme anahtarını kullanır. Gizlilik bildirimlerini ve ses verisinin işlenmesini doğrula.

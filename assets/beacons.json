@@ -6,17 +6,17 @@
   "dwellMs": 3000,
   "devices": [
     {
-      "artworkId": "artwork_01",
+      "artworkId": "artwork_18",
       "protocol": "estimote",
       "identifier": "EL1FCFA20E"
     },
     {
-      "artworkId": "artwork_02",
+      "artworkId": "artwork_23",
       "protocol": "estimote",
       "identifier": "EL2817EC50"
     },
     {
-      "artworkId": "artwork_03",
+      "artworkId": "artwork_07",
       "protocol": "estimote",
       "identifier": "ELA5696221"
     }

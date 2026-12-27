@@ -118,6 +118,79 @@ void main() {
   });
   test('QR whitelist and full-title only', () async {
     final lib = await Collection.load();
+    expect(lib.beaconWorks.map((w) => w.id), [
+      'artwork_18',
+      'artwork_23',
+      'artwork_07',
+    ]);
+    expect(lib.ordered('tr').map((w) => int.parse(w.id.substring(8))), [
+      2,
+      1,
+      8,
+      10,
+      21,
+      22,
+      13,
+      6,
+      23,
+      29,
+      9,
+      27,
+      26,
+      20,
+      19,
+      28,
+      12,
+      25,
+      24,
+      16,
+      11,
+      4,
+      18,
+      14,
+      5,
+      15,
+      3,
+      17,
+      30,
+      7,
+    ]);
+    expect(lib.ordered('en').map((w) => int.parse(w.id.substring(8))), [
+      15,
+      30,
+      28,
+      11,
+      9,
+      5,
+      26,
+      2,
+      25,
+      6,
+      1,
+      21,
+      19,
+      13,
+      8,
+      20,
+      18,
+      10,
+      22,
+      29,
+      23,
+      27,
+      17,
+      3,
+      16,
+      4,
+      24,
+      7,
+      12,
+      14,
+    ]);
+    for (final w in lib.beaconWorks) {
+      expect(lib.qr(w.data['qrPayload']), same(w));
+    }
+
     expect(lib.works.length, 30);
     expect(lib.config['devices'], hasLength(3));
     for (final w in lib.works) {
@@ -166,12 +239,12 @@ void main() {
         await tap('Evet, aç');
       } else {
         await tap('Listeden seç');
-        await tester.enterText(find.byType(TextField), 'vincent');
+        await tester.enterText(find.byType(TextField), 'chardin');
         await tester.pumpAndSettle();
         expect(find.text('Üç Kadın'), findsNothing);
-        await tap('Arleslı Kadın');
+        await tap('Gümüş Çorbalık');
       }
-      expect(find.textContaining('Bir kadın elini'), findsOneWidget);
+      expect(find.textContaining('Gümüş bir kap'), findsOneWidget);
       await tap('Daha fazla');
       await tester.scrollUntilVisible(
         find.text('Sanatçı'),
@@ -179,7 +252,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tap('Sanatçı');
-      expect(find.textContaining('Van Gogh kontrast'), findsOneWidget);
+      expect(find.textContaining('Jean Siméon Chardin · 1699'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -216,11 +289,11 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pump();
     expect(find.text('Three Women'), findsNothing);
-    await tap('Shoes');
+    await tap('The Death of Socrates');
     await tester.pump(const Duration(seconds: 6));
     await tap('Ask a question');
     await tap('Who created this artwork?');
-    expect(find.textContaining('Vincent van Gogh.'), findsOneWidget);
+    expect(find.textContaining('Jacques Louis David.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets('Dark collection, change language and reading depth', (
@@ -249,6 +322,8 @@ void main() {
       Brightness.dark,
     );
     await tap('Select from list');
+    await tester.enterText(find.byType(TextField), 'Shoe');
+    await tester.pumpAndSettle();
     await tap('Shoes');
     await tester.scrollUntilVisible(
       find.text('Learn more'),

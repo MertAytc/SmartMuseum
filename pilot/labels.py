@@ -3,22 +3,29 @@ import json
 import qrcode
 from reportlab.pdfgen import canvas
 from reportlab.lib.utils import ImageReader
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 
 folder = Path(__file__).resolve().parent
-labels = canvas.Canvas(str(folder/'QR.pdf'),pagesize=(595,842))
-for i,w in enumerate(json.loads((folder.parent/'assets/works.json').read_text('utf8'))):
-    payload = w['qrPayload']
-    img = qrcode.make(payload).get_image().convert('RGB')
-    y = 610-i*260
-    labels.drawImage(ImageReader(img),40,y,190,190)
-    labels.setFillColorRGB(.06,.17,.21)
-    labels.setFont('Helvetica-Bold',21)
-    labels.drawString(245,y+118,w['originalTitle'])
-    labels.setFont('Helvetica',15)
-    labels.drawString(245,y+88,w['artist'])
-    labels.setFont('Helvetica-Bold',11)
-    labels.drawString(245,y+45,'SMARTMUSEUM     /     '+payload)
-    if i<2:
-        labels.setDash(4,4)
-        labels.line(32,y-34,563,y-34)
-labels.save()
+assets = folder.parent / 'assets'
+works = {w['id']: w for w in json.loads((assets / 'works.json').read_text('utf8'))}
+devices = json.loads((assets / 'beacons.json').read_text('utf8'))['devices']
+pdfmetrics.registerFont(TTFont('Label', 'Vera.ttf'))
+pdf = canvas.Canvas(str(folder / 'QR.pdf'), pagesize=(595, 842))
+pdf.setTitle('SmartMuseum | Pilot')
+for device in devices:
+    w = works[device['artworkId']]
+    pdf.setFillColorRGB(.05, .17, .21)
+    pdf.setFont('Helvetica-Bold', 14)
+    pdf.drawString(36, 795, 'SmartMuseum')
+    pdf.drawImage(str(folder.parent / w['imageAsset']), 36, 228, 523, 540,
+                  preserveAspectRatio=True, anchor='c')
+    code = qrcode.make(w['qrPayload']).get_image().convert('RGB')
+    pdf.drawImage(ImageReader(code), 405, 34, 160, 160)
+    for title, size, y in [(w['tr']['title'], 21, 146),
+                           (w['en']['title'], 18, 114),
+                           (w['artist'], 14, 75)]:
+        pdf.setFont('Label', min(size, 355 / pdfmetrics.stringWidth(title, 'Label', 1)))
+        pdf.drawString(36, y, title)
+    pdf.showPage()
+pdf.save()

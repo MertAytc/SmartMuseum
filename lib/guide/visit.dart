@@ -109,8 +109,8 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
       if (scenario == manual) {
         powers.forEach(emit);
       } else if (scenario == 1 || scenario == 2) {
-        emit(lib.works[1].id, -54);
-        if (scenario == 2) emit(lib.works[0].id, -56);
+        emit(lib.beaconWorks[1].id, -54);
+        if (scenario == 2) emit(lib.beaconWorks[0].id, -56);
       }
     }
     final ranked = signals.candidates(now);
@@ -391,7 +391,10 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '0${lib.works.indexOf(w) + 1}',
+                    (lib.ordered(lang).indexOf(w) + 1).toString().padLeft(
+                      2,
+                      '0',
+                    ),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: museumAccent(context),
@@ -419,7 +422,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   bool browsing = false;
 
   Widget catalog() {
-    final found = lib.works.where((w) => w.matches(search.text, lang));
+    final found = lib.ordered(lang).where((w) => w.matches(search.text, lang));
     return ListView(
       key: ValueKey(browsing),
       padding: const EdgeInsets.all(20),
