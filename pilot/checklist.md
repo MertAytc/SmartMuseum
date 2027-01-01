@@ -2,7 +2,7 @@
 
 ## 11. Pilot deneyine hazırlık
 
-Aşağıdaki deney düzeni araştırmacı için öneridir. 1.1 sürümünde [isteğe bağlı araştırmacı ölçümü](../docs/YAYIN-KONTROLU.md) bulunur. Görev sırasında katılımcıya geri sayım veya hedef gösterilmez. İlk ve son giriş yöntemi, QR kullanımı ve ret sayısını gözlemci ayrıca not eder.
+Gözlemci [manuel ölçüm yönergelerini](../docs/YAYIN-KONTROLU.md) izler. Süreyi harici kronometreyle ölçer. İlk ve son giriş yöntemini, QR kullanımını ve ret sayısını ayrıca not eder.
 
 - Aynı katılımcı iki tasarımı da denesin. Sekiz kişilik örnek pilotta ikişer kişiye A(X) → B(Y), A(Y) → B(X), B(X) → A(Y), B(Y) → A(X) sıralarını ata. X ve Y farklı hedef eserlerdir. Z yakındaki üçüncü eserdir. Eserlerin fiziksel yerlerini ve QR görünürlüğünü sabit tut. A ve B için aynı telefon, dil, yazı boyutu, ses ayarı ve eşdeğer başlangıç koşulları kullan.
 - Dil seçimini ve gereken izinleri zaman ölçümünden önce tamamla. Her deneme öncesinde önceki seçimi, bekleyen önerileri, ses ve sohbet durumunu temizle. B taramasını başlangıç çizgisinde başlat. Önceden birikmiş sinyal süresinin ilk öneriyi erkene çekmesini önle.

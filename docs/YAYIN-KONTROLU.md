@@ -21,22 +21,22 @@ Liste konumu süreyi etkileyebilir. X ve Y her tasarıma eşit sayıda atanmalı
 - Faz 3 · HTTPS bağlantısı ve yanıt hatalarında yerel yanıt devreye girer. Kimlik bilgileri veya çalışan bir sunucu adresi bulunmadığı için canlı Claude denemesi yapılmadı.
 - Faz 4 · Sürüm kodu artırıldı. iOS iş akışı isteğe bağlı MUSEUM_API depo değişkenini alıyor. Android özel imza desteği eklendi. Paketler mağaza onayı veya dağıtım sertifikası içermez.
 
-## Pilot operatör notları
+## Elle ölçüm için uygulayıcı notları
 
 1. Katılımcının onayını al. P1–P4 için A ardından B, P5–P8 için B ardından A uygula. İki farklı hedefi gruplar arasında dengele. Aynı katılımcıya iki tasarımda aynı kodu ver. Test ve gerçek verileri ayrı cihazlarda veya temiz oturumlarda tut.
-2. Her tasarımın başlangıç ekranında Ayarlar → Pilot ölçümü → katılımcı → eser → Erişim seç. Görevi söyle ve Başlat'a dokun. Zaman başlangıcı bu dokunuş, bitişi doğru eserin uygulama durumunda seçilmesidir. İlk pikselin çizim zamanı ölçülmez. Yanlış seçim sayılır ve süre devam eder. Yardım vermeden önce pilot menüsünden Yardım verildi seç. 60 saniye sınırı vardır. Uygulamanın arka plana geçmesi denemeyi iptal eder.
+2. B’de otomatik açmayı kapat. Her denemeye yeni bir ziyaretle başla. “Bu eserin hikâyesini açın. İstediğiniz yöntemi kullanabilirsiniz.” de. Çizgide harici kronometreyi ve B’de taramayı başlat. Doğru özet göründüğünde veya 60 saniye dolunca durdur.
 3. Her kullanımdan sonra daha önce hazırlanan sekiz değerlendirme sorusunu ayrı uygula. Bu sürümde öznel puanlar CSV’ye eklenmez. Hatalı denemeleri silmeden dışa aktar, gerekiyorsa analizde ayır.
-4. B’de tarama açıkken bir yaklaşma ve bir geçiş denemesi başlat. Her birinde 10 saniye boyunca ana ekranda kal, karta dokunma ve ayarları açma. İlk öneri algılama sayılır. Yaklaşmada öneri TP, yokluğu FN, geçişte öneri FP ve yokluğu TN. Hedef listeye girmiş mi ayrıca kontrol edilir. TP tek başına doğru tablo demek değildir.
-5. Ayarlar → Pilot ölçümü → CSV kopyala. Veriler uygulama tercihlerinde kalır. Kodları gerçek isimlerle eşleştirme. Katılımcı kodunu tekrar kullanmadan önce dışa aktar. Ölçümler mikrofon kaydı veya soru metni içermez. Cihazdaki tüm kayıtlar için precision = TP/(TP+FP), recall = TP/(TP+FN), yanlış alarm = FP/(FP+TN). Payda sıfırsa çizgi gösterilir. Erişim süresinde her kodun iptal edilmemiş ilk A ve B denemesi yardımsız başarılmışsa B−A hesaplanır. Negatif medyan B’nin bu örneklemde daha kısa sürdüğünü gösterir. Küçük örneklemden üstünlük veya nedensellik çıkarma.
+4. B’de bir yaklaşma ve bir geçip gitme denemesi yap. Taramayı her denemeden önce sıfırla. On saniye içinde görünen ilk kartı veya listeyi ve hedefin bulunup bulunmadığını kaydet.
+5. Katılımcı kodunu, tasarımı, hedefi, süreyi, kullanılan yöntemi ve hataları ayrı forma yaz. Yardım, bırakma ve süre aşımını ayrı işaretle. Uygulama deneme kaydı tutmaz.
 
 
 Yerel sürümde katalog 30 eser içeriyor. Türkçe ve İngilizce anlatımlar, 30 QR etiketi ve iki platformun simgeleri güncellendi. Cihazda önceden kurulan IPA bu değişiklikleri içermez. Canlı servis ve mağaza onayı henüz tamamlanmadı.
 
 ## Araştırmacı için değerlendirme
 
-Uygulamada kopyalanan CSV metnini UTF-8 olarak `trials.csv` dosyasına kaydet. [Anket şablonunun](../pilot/ratings-template.csv) kopyasını `ratings.csv` olarak doldur. mental 0–100, c1–c4 1–7, r1–r3 1–5 aralığındadır. Kontrolün dördüncü maddesini ham olarak gir. Araç ters puanlamayı kendisi yapar. Boş satırlar atlanır. Form değiştiyse ölçekleri yeniden kontrol et.
+Kontrol puanını elle hesaplarken sekiz soruluk formdaki S4’ü (kontrol grubunun üçüncü maddesi) ters puanla. Formül (S2 + S3 + (8 − S4) + S5) / 4. Eski CSV aracı farklı bir maddeyi ters çevirir. Bu form için kullanma.
 
-Proje kökünde `python pilot/report.py trials.csv ratings.csv` çalıştır. Anketler hazır değilse ikinci dosyayı atla. Veriler cihazdan bir sunucuya gönderilmez. Her P kodu bir kişiyi temsil eder. Aynı kodu birden çok grup için kullanma. Uygulama tüm oturumların ham oranlarını gösterir. Rapor, iptalleri ve her katılımcının aynı görevdeki tekrarlarını dışlar. Tekli öneri ile çoklu listede hedef bulunmasını ayrı gösterir. Yanlış tanıma, eksik deneme ve yardım durumlarını CSV'den kontrol et. P1–2 A(X)→B(Y), P3–4 A(Y)→B(X), P5–6 B(X)→A(Y), P7–8 B(Y)→A(X) sırasını uygula. X ve Y farklı iki eser olsun.
+Aynı kişinin iki yardımsız başarısı varsa B süresinden A süresini çıkar. P1–2 A(X)→B(Y), P3–4 A(Y)→B(X), P5–6 B(X)→A(Y), P7–8 B(Y)→A(X) sırasını uygula.
 
 ## Sunumdaki görevlerin cihaz provası
 
@@ -46,7 +46,7 @@ Proje kökünde `python pilot/report.py trials.csv ratings.csv` çalıştır. An
 | 10 · A05–06 | Listede Vincent ara, Ayakkabılar’a dokun. | Kısa anlatım tek dokunuşta açılır. |
 | 10–11 · UC03–04 | [Etiket sayfasını](../pilot/QR-30.html) ikinci ekranda aç. İki tasarımda da QR-003 ve QR-030 okut. Geçersiz kod dene. | Üç Kadın ve orman yolu açılır. Hatalı kodda yeniden tarama yapılabilir. |
 | 11 · B01–06 | Otomatik açma kapalıyken tek beacon yanında 3 saniye bekle. 5 saniye yanıt verme. Reddet, tekrar dene, yakın sinyallerle tekrarla. | Tek öneri küçülür. Eşit güçteki eserler listelenir. Bir adaya dokunmak yeterlidir. Bluetooth kapalıyken QR kullanılabilir. |
-| 6, 12 · UC05–08 | Arleslı Kadın’ı aç. Dinle, daha fazla, bölüm dinleme ve daha azı dene. | Önce Marie Ginoux tanıtılır. Genişletince kafe ve ikinci portre anlatılır. Her bölüm ayrı dinlenir. Ses kendiliğinden başlamaz. |
+| 6, 12 · UC05–08 | Özeti dinlerken Daha fazla, Sanatçı ve Daha az seçeneklerini dene. | Anlatım kesilmez. Bölüm seslendirmesi yalnızca Dinle veya açık sesli istekle başlar. |
 | 7–8, 12 · UC01, 09–11 | Dinlerken soru ekranına gir. Tarih sorusunu seç, yanıtı dinle. Dili, hızı ve yazı boyutunu değiştir. | Ses duraklar. Yerel yanıt 1888–89 tarihini verir. Desteklenmeyen soruda bilgi uydurulmaz. |
 | 14 · Ses kesintisi | Bir hikâye çalarken başka eseri seç. Önce vazgeç, ardından onayla. | İlkinde mevcut ses korunur. İkincisinde yeni esere geçilir. |
 

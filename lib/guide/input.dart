@@ -177,13 +177,12 @@ extension _Input on _Visit {
         case 4:
         case 5:
           expanded = i == 4;
-          detailLevel = expanded ? 2 : 0;
+          category = null;
           refresh();
           if (wasPlaying) resume();
         case 6:
         case 7:
           expanded = true;
-          detailLevel = 2;
           category = i == 6 ? 0 : 2;
           refresh();
           say(current!.data[lang]['categories'][category]);
@@ -198,8 +197,13 @@ extension _Input on _Visit {
       (w) => w.matches(result, lang, exact: true),
     );
     if (matches.length == 1) {
-      await reviewArtwork(matches.first);
-      return;
+      final work = matches.first;
+      final confirmed = await reviewArtwork(work);
+      if (!mounted || confirmed == null) return;
+      if (confirmed) {
+        await choose(work);
+        return;
+      }
     }
     if (!mounted) return;
     final next = await showDialog<int>(

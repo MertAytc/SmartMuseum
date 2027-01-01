@@ -146,8 +146,8 @@ class _ArtworkReview extends StatelessWidget {
                 ),
                 gap,
                 OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(t('Başka eser seç', 'Choose another artwork')),
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text(t('Hayır, tekrar seç', 'No, try another option')),
                 ),
               ],
             ),

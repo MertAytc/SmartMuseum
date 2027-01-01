@@ -125,9 +125,7 @@ extension _Story on _Visit {
             ),
             TextButton.icon(
               onPressed: () {
-                voice.stop();
                 expanded = !expanded;
-                detailLevel = expanded ? 2 : 0;
                 category = null;
                 refresh();
               },
@@ -156,61 +154,36 @@ extension _Story on _Visit {
         ),
         if (expanded) ...[
           gap,
-          Wrap(
-            spacing: 8,
-            children: [
-              for (var i = 0; i < 3; i++)
-                ChoiceChip(
-                  label: Text(
-                    [
-                      t('Kısa', 'Short'),
-                      t('Orta', 'Medium'),
-                      t('Uzun', 'Long'),
-                    ][i],
-                  ),
-                  selected: detailLevel == i,
-                  onSelected: (_) {
-                    voice.stop();
-                    detailLevel = i;
-                    expanded = i > 0;
-                    category = null;
-                    refresh();
-                  },
-                ),
-            ],
-          ),
-          gap,
-          if (detailLevel == 2)
-            for (int i = 0; i < 5; i++)
-              ExpansionTile(
-                key: ValueKey('$i-${category == i}'),
-                initiallyExpanded: category == i,
-                onExpansionChanged: (open) {
-                  category = open ? i : null;
-                  refresh();
-                },
-                leading: Icon(
-                  const [
-                    Icons.person_outline,
-                    Icons.auto_stories_outlined,
-                    Icons.history,
-                    Icons.palette_outlined,
-                    Icons.lightbulb_outline,
-                  ][i],
-                  color: museumAccent(context),
-                ),
-                title: Text(labels[i]),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(
-                      d['categories'][i],
-                      style: const TextStyle(height: 1.5, fontSize: 16),
-                    ),
-                  ),
-                  listen(d['categories'][i]),
-                ],
+          for (int i = 0; i < 5; i++)
+            ExpansionTile(
+              key: ValueKey('$i-${category == i}'),
+              initiallyExpanded: category == i,
+              onExpansionChanged: (open) {
+                category = open ? i : null;
+                refresh();
+              },
+              leading: Icon(
+                const [
+                  Icons.person_outline,
+                  Icons.auto_stories_outlined,
+                  Icons.history,
+                  Icons.palette_outlined,
+                  Icons.lightbulb_outline,
+                ][i],
+                color: museumAccent(context),
               ),
+              title: Text(labels[i]),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    d['categories'][i],
+                    style: const TextStyle(height: 1.5, fontSize: 16),
+                  ),
+                ),
+                listen(d['categories'][i]),
+              ],
+            ),
           gap,
           Text(
             t(

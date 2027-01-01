@@ -63,13 +63,12 @@ Temel değer: ziyaretçinin eser bilgisinin **uzunluğunu** ve **sunum biçimini
 
 ### Eser doğrulama ekranı (3. öncelik)
 - Eserin görseli, adı ve varsa sanatçısı belirgin.
-- "Bu eser mi?" açıkça sorulur.
-- Birincil buton: "Evet, devam et"; ikincil: "Başka eser seç".
+- Eşleşme reddedilirse tekrar deneme, QR ve liste seçenekleri sunulur.
 
-### Ayrıntı seviyesi ekranı (4. öncelik)
-- Kısa / Orta / Uzun eşit ve karşılaştırılabilir biçimde.
-- Seçili seçenek yalnızca renkle değil, işaret/etiketle de belli.
-- Seçim onaylandıktan sonra "Bilgiyi göster" ile ilerleme.
+### Ayrıntıları açma
+- Özet doğrudan görünür. Daha fazla, hikâyeyi ve beş başlığı aynı sayfada açar.
+- Daha az özete döner. Açma ve kapatma devam eden anlatımı etkilemez.
+- Başlık açmak yalnızca metni gösterir. Seslendirme için ziyaretçinin isteği gerekir.
 
 ### Eser detay ekranı (5. öncelik)
 - Eser adı ve görseli dengeli.

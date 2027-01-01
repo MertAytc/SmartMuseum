@@ -296,7 +296,7 @@ void main() {
     expect(find.textContaining('Jacques Louis David.'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
-  testWidgets('Dark collection, change language and reading depth', (
+  testWidgets('Dark collection, language change and inline details', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 760);
@@ -333,13 +333,17 @@ void main() {
     await tap('Learn more');
     await tap('EN');
     await tap('Türkçe');
+    for (final label in ['Kısa', 'Orta', 'Uzun']) {
+      expect(find.text(label), findsNothing);
+    }
     await tester.scrollUntilVisible(
-      find.text('Orta'),
+      find.text('Sanatçı'),
       140,
       scrollable: find.byType(Scrollable).first,
     );
-    await tap('Orta');
-    await tap('Kısa');
+    await tap('Sanatçı');
+    await tap('Daha az');
+    expect(find.text('Sanatçı'), findsNothing);
     expect(find.text('Daha fazla'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

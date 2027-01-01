@@ -48,8 +48,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   }
 
   RadioStatus status = RadioStatus.starting;
-  Timer? timer, pilotTimer;
-  PilotTrial? pilot;
+  Timer? timer;
   List<String> nearby = [];
   bool collapsed = false,
       paused = false,
@@ -59,7 +58,6 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
       rejected = false;
   int until = 0, scenario = 0, session = 0;
   Work? current;
-  int detailLevel = 0;
   int? category;
   final search = TextEditingController(), question = TextEditingController();
   final messages = <Map<String, String>>[];
@@ -115,7 +113,6 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
     }
     final ranked = signals.candidates(now);
     final canOpen =
-        pilot == null &&
         autoOpen &&
         !debugging &&
         !switching &&
@@ -151,13 +148,6 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
         selectedGroup != null &&
         setEquals(selectedGroup, ranked.toSet())) {
       ids.clear();
-    }
-    final trial = pilot;
-    if (trial != null &&
-        !browsing &&
-        !chat &&
-        ModalRoute.of(context)?.isCurrent == true) {
-      trial.observe(now - trial.started, ids);
     }
     if (!listEquals(ids, nearby)) {
       if (ids.length == 1) {
@@ -204,7 +194,6 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) {
-      finishPilot(cancelled: true);
       background = true;
       voice.pause();
       if (widget.b) {
@@ -228,8 +217,6 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    finishPilot(cancelled: true);
-    pilotTimer?.cancel();
     chatScroll.dispose();
     WidgetsBinding.instance.removeObserver(this);
     timer?.cancel();
@@ -310,16 +297,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
       question.clear();
       busy = false;
       current = work;
-      final trial = pilot;
-      if (work != null && trial != null && trial.task == 'access') {
-        if (work.id == trial.target) {
-          finishPilot(opened: true);
-        } else {
-          trial.wrong++;
-        }
-      }
       selectedGroup = null;
-      detailLevel = 0;
       expanded = false;
       chat = false;
       rejected = false;
@@ -361,12 +339,11 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
     refresh();
   }
 
-  Future<void> reviewArtwork(Work work) async {
-    final confirmed = await Navigator.push<bool>(
+  Future<bool?> reviewArtwork(Work work) {
+    return Navigator.push<bool>(
       context,
       MaterialPageRoute(builder: (_) => _ArtworkReview(work, t, app)),
     );
-    if (mounted && confirmed == true) await choose(work);
   }
 
   Widget tile(Work w, {bool fromSuggestion = false}) => Card(
@@ -437,12 +414,6 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
           const _Exhibit('assets/met-436535.jpg', landscape: true),
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: qr,
-            icon: const Icon(Icons.qr_code_scanner),
-            label: Text(t('QR kodu tara', 'Scan QR code')),
-          ),
-          gap,
-          OutlinedButton.icon(
             onPressed: microphone,
             icon: const Icon(Icons.mic_none),
             label: Text(t('Bas ve konuş', 'Press to speak')),
@@ -452,6 +423,12 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
             onPressed: () => setState(() => browsing = true),
             icon: const Icon(Icons.format_list_bulleted),
             label: Text(t('Listeden seç', 'Select from list')),
+          ),
+          gap,
+          TextButton.icon(
+            onPressed: qr,
+            icon: const Icon(Icons.qr_code_scanner),
+            label: Text(t('QR kodu tara', 'Scan QR code')),
           ),
           const SizedBox(height: 8),
           Row(
@@ -721,18 +698,6 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 heading(t('Ayarlar', 'Settings')),
-                TextButton.icon(
-                  onPressed: () {
-                    Navigator.pop(c);
-                    pilotMenu();
-                  },
-                  icon: const Icon(Icons.science_outlined),
-                  label: Text(
-                    pilot == null
-                        ? t('Pilot ölçümü', 'Pilot study')
-                        : t('Deneme sürüyor', 'Trial active'),
-                  ),
-                ),
                 if (widget.b)
                   SwitchListTile(
                     title: Text(
