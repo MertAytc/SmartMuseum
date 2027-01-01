@@ -1,12 +1,44 @@
 import json
 import os
+import secrets
+from collections import deque
+from time import monotonic
 from pathlib import Path
 from typing import Literal
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+DEFAULT_MODEL = "claude-haiku-5-5"
 app = FastAPI(docs_url=None, redoc_url=None)
+requests = deque()
+
+
+@app.get('/health')
+async def health():
+    return {"status": "ok"}
+
+
+@app.middleware('http')
+async def restrict_access(request: Request, call_next):
+    if request.url.path == '/health':
+        return await call_next(request)
+    token = os.getenv("MUSEUM_ACCESS_CODE", "")
+    if len(token) < 16 or not token.isascii() or token.startswith("sk-ant-"):
+        return JSONResponse({"detail": "Access not configured"}, status_code=503)
+    if not secrets.compare_digest(request.headers.get('authorization', '').encode(),
+                                  f'Bearer {token}'.encode()):
+        return JSONResponse({"detail": "Unauthorized"}, status_code=401)
+    now = monotonic()
+    while requests and now - requests[0] >= 3600:
+        requests.popleft()
+    if len(requests) >= 100 or (len(requests) >= 12 and now - requests[-12] < 60):
+        return JSONResponse({"detail": "Try later"}, status_code=429)
+    requests.append(now)
+    return await call_next(request)
+
+
 records = {w['id']: w for w in json.loads(
     (Path(__file__).resolve().parents[1] / 'assets/works.json').read_text('utf8'))}
 
@@ -28,8 +60,9 @@ async def ask(body: Question):
     work = records.get(body.id)
     if work is None:
         raise HTTPException(404, 'Unknown artwork')
-    key, model = os.getenv('ANTHROPIC_API_KEY'), os.getenv('ANTHROPIC_MODEL')
-    if not key or not model:
+    key = os.getenv('ANTHROPIC_API_KEY')
+    model = os.getenv('ANTHROPIC_MODEL') or DEFAULT_MODEL
+    if not key:
         raise HTTPException(503, 'Not configured')
     context = dict(id=body.id, artist=work['artist'], **work[body.language])
     system = ('Answer briefly in ' + body.language +
@@ -48,5 +81,15 @@ async def ask(body: Question):
             if not text.strip():
                 raise ValueError()
             return {'answer': text}
+    except httpx.HTTPStatusError as exc:
+        reason = {
+            400: "Check API credits and request settings.",
+            401: "Check the Anthropic API key.",
+            403: "Check API permissions.",
+            404: "Check the configured model ID.",
+            429: "Anthropic rate limit reached.",
+            529: "Claude is temporarily overloaded.",
+        }.get(exc.response.status_code, "Answer unavailable")
+        raise HTTPException(502, reason) from None
     except (httpx.HTTPError, ValueError, KeyError, TypeError):
         raise HTTPException(502, 'Answer unavailable') from None
