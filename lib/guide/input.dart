@@ -4,7 +4,7 @@ class Speaker {
   FlutterTts? engine;
   String text = '';
   int index = 0, epoch = 0;
-  List<String> get sentences => text.split(RegExp(r'(?<=[.!?])\s+'));
+  List<int> starts = [0];
   bool playing = false, answer = false;
   VoidCallback? changed;
   Future<void> pause() async {
@@ -32,17 +32,33 @@ class Speaker {
         throw StateError('voice');
       }
       await tts.setLanguage(locale);
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        try {
+          final id = bestVoice(await tts.getVoices, locale);
+          if (token != epoch) return;
+          if (id != null) await tts.setVoice({'identifier': id});
+        } catch (_) {
+          // The locale's default voice remains available without downloads.
+        }
+      }
+      if (token != epoch) return;
       await tts.setSpeechRate(rate);
       await tts.awaitSpeakCompletion(true);
-      final parts = sentences;
-      while (token == epoch && index < parts.length) {
-        final result = await tts.speak(parts[index]);
-        if (token != epoch) return;
-        if (result != 1) throw StateError('speech');
-        index++;
-        if (index < parts.length) changed?.call();
-      }
-      if (token == epoch) await stop();
+      if (token != epoch) return;
+      final offset = starts[index];
+      final passage = text.substring(offset);
+      tts.setProgressHandler((spoken, start, end, word) {
+        if (token != epoch || spoken != passage) return;
+        final next = starts.lastIndexWhere((s) => s <= offset + start);
+        if (next >= 0 && next != index) {
+          index = next;
+          changed?.call();
+        }
+      });
+      final result = await tts.speak(passage);
+      if (token != epoch) return;
+      if (result != 1) throw StateError('speech');
+      await stop();
     } catch (_) {
       if (token == epoch) {
         text = '';
@@ -80,7 +96,7 @@ extension _Input on _Visit {
   );
 
   Widget audioBar() {
-    final count = voice.sentences.length;
+    final count = voice.starts.length;
     final position = voice.index.clamp(0, count - 1);
     void seek(int delta) {
       final target = position + delta;
@@ -138,7 +154,10 @@ extension _Input on _Visit {
   }
 
   void say(String text, {bool answer = false}) {
-    voice.text = text;
+    final spoken = spokenText(text, lang);
+    if (spoken.isEmpty) return;
+    voice.text = spoken;
+    voice.starts = sentenceStarts(spoken, lang);
     voice.answer = answer;
     voice.index = 0;
     resume();

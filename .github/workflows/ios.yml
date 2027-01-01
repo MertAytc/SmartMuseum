@@ -34,6 +34,7 @@ jobs:
           flutter --version
           xcodebuild -version
           flutter pub get
+          flutter test test/narration_test.dart
 
       - name: Build for a physical iPhone
         env:

@@ -62,7 +62,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
   final search = TextEditingController(), question = TextEditingController();
   final messages = <Map<String, String>>[];
   late double scale = app.prefs.getDouble('size$key') ?? 1,
-      rate = app.prefs.getDouble('speed$key') ?? .5;
+      rate = app.prefs.getDouble('speed$key') ?? .45;
   final voice = Speaker();
   String? previousLanguage;
   @override
@@ -765,7 +765,7 @@ class _Visit extends State<_VisitScreen> with WidgetsBindingObserver {
                   value: rate,
                   min: .3,
                   max: .7,
-                  divisions: 4,
+                  divisions: 8,
                   onChanged: (v) {
                     rate = v;
                     app.prefs.setDouble('speed$key', v);
