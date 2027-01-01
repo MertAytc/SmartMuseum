@@ -207,6 +207,46 @@ extension _Story on _Visit {
     );
   }
 
+  Future<String?> requestCode() async {
+    var code = '';
+    return showDialog<String>(
+      context: context,
+      builder: (dialog) {
+        return AlertDialog(
+          title: Text(t('SmartMuseum erişim kodu', 'SmartMuseum access code')),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(t(
+                  'Soru, eser bilgisi ve son mesajlar Claude’a gönderilir. Müze kodunu gir. API anahtarı kullanma.',
+                  'Your question, artwork and recent messages go to Claude. Enter the museum code. Never enter an API key.',
+                )),
+                TextField(
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  onChanged: (value) => code = value.trim(),
+                  decoration: InputDecoration(labelText: t('Erişim kodu', 'Access code')),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog),
+              child: Text(t('İptal', 'Cancel')),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialog, code),
+              child: Text(t('Gönder', 'Send')),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   Future<void> ask(String raw) async {
     final q = raw.trim();
     if (q.isEmpty || busy) return;
@@ -218,6 +258,16 @@ extension _Story on _Visit {
     refresh();
     const endpoint = String.fromEnvironment('MUSEUM_API');
     try {
+      if (endpoint.isNotEmpty && app.accessCode == null) {
+        final code = await requestCode();
+        if (!mounted || token != session || code == null) return;
+        if (code.startsWith('sk-ant-') ||
+            !RegExp(r'^[!-~]{16,256}$').hasMatch(code)) {
+          notice(t('Müze erişim kodunu kontrol et.', 'Check your museum code.'));
+          return;
+        }
+        app.accessCode = code;
+      }
       String result;
       try {
         if (endpoint.isEmpty) {
@@ -227,7 +277,10 @@ extension _Story on _Visit {
           final response = await http
               .post(
                 Uri.parse(endpoint),
-                headers: {'Content-Type': 'application/json'},
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': 'Bearer ${app.accessCode}',
+                },
                 body: jsonEncode({
                   'id': work.id,
                   'language': lang,
@@ -237,7 +290,18 @@ extension _Story on _Visit {
                       .toList(),
                 }),
               )
-              .timeout(const Duration(seconds: 25));
+              .timeout(const Duration(seconds: 95));
+          if (!mounted || token != session || language != lang) return;
+          if (response.statusCode == 401) {
+            app.accessCode = null;
+            notice(t('Kod geçersiz. Tekrar gönder.', 'Invalid code. Send again.'));
+            return;
+          }
+          if (response.statusCode == 429) {
+            notice(t('Soru sınırına ulaşıldı. Daha sonra dene.',
+                'Question limit reached. Try again later.'));
+            return;
+          }
           if (response.statusCode != 200) throw StateError('service');
           result = jsonDecode(utf8.decode(response.bodyBytes))['answer'];
         }

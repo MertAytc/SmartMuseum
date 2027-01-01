@@ -70,6 +70,7 @@ class SmartMuseumApp extends StatefulWidget {
 }
 
 class _App extends State<SmartMuseumApp> {
+  String? accessCode;
   late SharedPreferences prefs;
   late Collection library;
   String lang = 'tr';
